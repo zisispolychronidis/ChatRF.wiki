@@ -792,9 +792,7 @@ Want to add your own DTMF commands, sequences, or statistics tracking?
 
 Check out the **[Adding Custom Features](Adding-Features)** guide for:
 - Creating new DTMF commands (step-by-step)
-- Implementing DTMF sequences (*73, etc.)
 - Adding confirmation beeps
-- Tracking command usage statistics
 - Advanced DTMF patterns
 
 ---
