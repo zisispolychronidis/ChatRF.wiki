@@ -42,7 +42,7 @@ python3 --version
 ```bash
 # Most dependencies are included with pip packages
 # You may need Microsoft Visual C++ Redistributable
-# Download from: https://aka.ms/vs/17/release/vc\_redist.x64.exe
+# Download from: https://aka.ms/vs/17/release/vc_redist.x64.exe
 ```
 
 **🐧 Linux / Raspberry Pi:**
@@ -102,7 +102,7 @@ pip install -r requirements.txt
 ```bash
 # The model downloads automatically on first run
 # Default is 'small' (~500MB), good balance of speed/accuracy
-# You can change this in aimode\_config.ini later
+# You can change this in aimode_config.ini later
 ```
 
 Available Whisper models:
@@ -142,12 +142,12 @@ ollama pull gemma3n # Or any model you want
 pip install piper-tts
 
 # Download the voice model
-python -m piper.download\_voices el\_GR-rapunzelina-low
+python -m piper.download_voices el_GR-rapunzelina-low
 
 # Create models directory and move files
 mkdir -p models
-mv el\_GR-rapunzelina-low.onnx models/
-mv el\_GR-rapunzelina-low.onnx.json models/
+mv el_GR-rapunzelina-low.onnx models/
+mv el_GR-rapunzelina-low.onnx.json models/
 ```
 
 **Other language options:**
@@ -175,54 +175,54 @@ The first time you run the repeater, it will create default configuration files.
 #### Basic Repeater Settings (`config/settings/config.ini`)
 
 ```ini
-\[Audio]
+[Audio]
 channels = 1
 rate = 44100
 chunk = 1024
 threshold = 500          # Adjust based on your noise floor
-silence\_time = 0.5       # Seconds of silence before roger beep
-audio\_boost = 5.0        # Amplification (1.0 = no boost)
+silence_time = 0.5       # Seconds of silence before roger beep
+audio_boost = 5.0        # Amplification (1.0 = no boost)
 
-\[CW]
+[CW]
 callsign = CALLSIGN      # ⚠️ CHANGE THIS TO YOUR CALLSIGN
 wpm = 20                 # Words per minute
-id\_interval = 600        # Identify every 10 minutes (600 seconds)
-tone\_freq = 800          # CW tone frequency in Hz
-tone\_volume = 1.0        # Volume (0.0 to 1.0)
+id_interval = 600        # Identify every 10 minutes (600 seconds)
+tone_freq = 800          # CW tone frequency in Hz
+tone_volume = 1.0        # Volume (0.0 to 1.0)
 
-\[Location]
+[Location]
 latitude = 41.08         # Your latitude
 longitude = 23.55        # Your longitude
 elevation = 50           # Elevation in meters
 timezone = Europe/Athens # Your timezone
 
-\[Weather]
-api\_key = your\_api\_key\_here    # Get from openweathermap.org
+[Weather]
+api_key = your_api_key_here    # Get from openweathermap.org
 city = Serres,GR               # Your city
-cache\_duration = 900           # Cache for 15 minutes
+cache_duration = 900           # Cache for 15 minutes
 
-\[Piper]
-model\_path = models/el\_GR-rapunzelina-low.onnx
-temp\_audio = audio/temp/piper\_temp.wav
+[Piper]
+model_path = models/el_GR-rapunzelina-low.onnx
+temp_audio = audio/temp/piper_temp.wav
 ```
 
-#### AI Mode Settings (`config/settings/aimode\_config.ini`)
+#### AI Mode Settings (`config/settings/aimode_config.ini`)
 
 ```ini
-\[AI]
-whisper\_model\_size = small    # tiny/base/small/medium/large
-ollama\_model = gemma3      # Model you pulled with Ollama
+[AI]
+whisper_model_size = small    # tiny/base/small/medium/large
+ollama_model = gemma3      # Model you pulled with Ollama
 temperature = 0.2             # Creativity (0.0-1.0, lower = more focused)
 
-\[Timing]
-default\_timeout = 60          # Recording timeout in seconds
-silence\_limit\_seconds = 2     # Silence before ending recording
+[Timing]
+default_timeout = 60          # Recording timeout in seconds
+silence_limit_seconds = 2     # Silence before ending recording
 
-\[Context]
-max\_context\_messages = 20     # Conversation history length
-context\_timeout\_minutes = 30  # Clear context after inactivity
+[Context]
+max_context_messages = 20     # Conversation history length
+context_timeout_minutes = 30  # Clear context after inactivity
 
-\[ThinkingSound]
+[ThinkingSound]
 enabled = true                # Play melody while processing
 volume = 0.6                  # Thinking sound volume
 ```
@@ -236,8 +236,8 @@ volume = 0.6                  # Thinking sound volume
 3. Add to `config/settings/config.ini`:
 
 ```ini
-   \[Weather]
-   api\_key = YOUR\_API\_KEY\_HERE
+   [Weather]
+   api_key = YOUR_API_KEY_HERE
    city = YourCity,CountryCode
    ```
 
@@ -247,7 +247,7 @@ The callsign lookup database downloads automatically from RadioID.net on first r
 
 ### Step 10: Customize System Prompt (Optional)
 
-Edit `config/prompts/system\_prompt.txt`:
+Edit `config/prompts/system_prompt.txt`:
 
 ```text
 # Example
@@ -270,7 +270,7 @@ ham radio, technology, and general topics. Keep responses concise and friendly.
 #### List Available Audio Devices
 
 ```bash
-python -c "import pyaudio; p=pyaudio.PyAudio(); \[print(p.get\_device\_info\_by\_index(i)\['name']) for i in range(p.get\_device\_count())]"
+python -c "import pyaudio; p=pyaudio.PyAudio(); [print(p.get_device_info_by_index(i)['name']) for i in range(p.get_device_count())]"
 ```
 
 **Example output:**
@@ -303,29 +303,29 @@ I have provided some default audio files in the GitHub repository, which should 
 
 #### Option B: Use Piper TTS to Generate (Easiest)
 
-Create a helper script `generate\_audio.py`:
+Create a helper script `generate_audio.py`:
 
 ```python
 from piper import PiperVoice
 import wave
 
-voice = PiperVoice.load("models/el\_GR-rapunzelina-low.onnx")
+voice = PiperVoice.load("models/el_GR-rapunzelina-low.onnx")
 
 prompts = {
-    "audio/system/ai\_mode.wav": "Λειτουργία τεχνητής νοημοσύνης ενεργοποιήθηκε.",
+    "audio/system/ai_mode.wav": "Λειτουργία τεχνητής νοημοσύνης ενεργοποιήθηκε.",
     "audio/system/timeout.wav": "Λειτουργία τεχνητής νοημοσύνης απενεργοποιήθηκε.",
     "audio/system/menu.wav": "Πατήστε αστερίσκο για τεχνητή νοημοσύνη, δίεση για μενού...",
-    "audio/system/repeater\_info.wav": "Καλώς ήρθατε στον αναμεταδότη SV2TMT...",
-    "audio/system/callsign\_prompt.wav": "Παρακαλώ πείτε το διακριτικό."
+    "audio/system/repeater_info.wav": "Καλώς ήρθατε στον αναμεταδότη SV2TMT...",
+    "audio/system/callsign_prompt.wav": "Παρακαλώ πείτε το διακριτικό."
 }
 
 for filename, text in prompts.items():
     with wave.open(filename, "wb") as wav:
-        voice.synthesize\_wav(text, wav)
+        voice.synthesize_wav(text, wav)
     print(f"Created {filename}")
 ```
 
-Run: `python generate\_audio.py`
+Run: `python generate_audio.py`
 
 #### Option C: Record Your Own (Most Personal, Recommended)
 
@@ -336,12 +336,12 @@ Use Audacity or similar:
 * Required files:
 
   * `audio/system/ding.wav` - Confirmation beep (0.2s)
-  * `audio/system/loading\_loop.wav` - Can be silent or subtle tone
+  * `audio/system/loading_loop.wav` - Can be silent or subtle tone
   * `audio/system/timeout.wav` - "Time's up" message
-  * `audio/system/ai\_mode.wav` - "AI Mode activated"
+  * `audio/system/ai_mode.wav` - "AI Mode activated"
   * `audio/system/menu.wav` - DTMF menu instructions
-  * `audio/system/repeater\_info.wav` - Station info
-  * `audio/system/callsign\_prompt.wav` - "Please speak callsign"
+  * `audio/system/repeater_info.wav` - Station info
+  * `audio/system/callsign_prompt.wav` - "Please speak callsign"
 
 ---
 
@@ -472,7 +472,7 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
 
   #### Test CW ID
 
-  Wait 10 minutes (or change `id\_interval` to 30 seconds for testing) and verify your callsign is transmitted in Morse code.
+  Wait 10 minutes (or change `id_interval` to 30 seconds for testing) and verify your callsign is transmitted in Morse code.
 
   #### Test DTMF Commands
 
@@ -523,16 +523,16 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
 
    **Test checklist:**
 
-* \[ ] Audio repeats correctly
-* \[ ] Roger beep at end of transmission
-* \[ ] CW ID transmits periodically
-* \[ ] DTMF commands work (`#`, `1`, `2`, etc.)
-* \[ ] AI mode activates with `\*`
-* \[ ] Weather report works (if API key configured)
-* \[ ] Satellite passes work
-* \[ ] No audio distortion
-* \[ ] No feedback loops
-* \[ ] PTT triggers properly (Raspberry Pi)
+* [ ] Audio repeats correctly
+* [ ] Roger beep at end of transmission
+* [ ] CW ID transmits periodically
+* [ ] DTMF commands work (`#`, `1`, `2`, etc.)
+* [ ] AI mode activates with `\*`
+* [ ] Weather report works (if API key configured)
+* [ ] Satellite passes work
+* [ ] No audio distortion
+* [ ] No feedback loops
+* [ ] PTT triggers properly (Raspberry Pi)
 
   ---
 
@@ -541,7 +541,7 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
   ### Command-Line Options Reference
 
   ```bash
-  python repeater.py \[OPTIONS]
+  python repeater.py [OPTIONS]
 
   Options:
     --no-audio-repeat     Disable audio repeating (monitor only)
@@ -570,11 +570,11 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
    Create `/etc/systemd/system/chatrf.service`:
 
    ```ini
-   \[Unit]
+   [Unit]
    Description=ChatRF AI Ham Radio Repeater
    After=network.target
 
-   \[Service]
+   [Service]
    Type=simple
    User=pi
    WorkingDirectory=/home/pi/chatrf
@@ -582,7 +582,7 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
    Restart=always
    RestartSec=10
 
-   \[Install]
+   [Install]
    WantedBy=multi-user.target
    ```
 
@@ -614,7 +614,7 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
   **Optional enhancement ideas:**
 
 * Add custom memes to `audio/memes/`
-* Create fun facts in `data/databases/fun\_facts.txt`
+* Create fun facts in `data/databases/fun_facts.txt`
 * Adjust AI personality in system prompt
 * Configure satellite tracking for your favorite birds
 * Set up remote access
@@ -628,7 +628,7 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
 1. **Announce your presence:**
 
    ```
-      "CQ CQ CQ, this is \[YOUR\_CALLSIGN] testing an AI-enhanced repeater system"
+      "CQ CQ CQ, this is [YOUR_CALLSIGN] testing an AI-enhanced repeater system"
       ```
 
 2. **Demonstrate features:**
@@ -682,4 +682,3 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
   **🎉 You're all set! Enjoy your AI-enhanced ham radio repeater!**
 
   *Questions? Open an issue on GitHub!
-
