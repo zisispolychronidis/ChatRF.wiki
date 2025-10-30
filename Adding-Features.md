@@ -625,4 +625,4 @@ Created something awesome? Share it!
 
 **Ready to extend ChatRF?** Start with a simple feature and work your way up. The community is excited to see what you build!
 
-*Questions? Ask in [GitHub Discussions](../../discussions) - we're here to help!*
+*Questions? Ask in [GitHub Discussions](https://github.com/zisispolychronidis/ChatRF/discussions) - I'm here to help!*
