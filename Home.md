@@ -96,8 +96,8 @@ See the **[Getting Started Guide](Getting-Started)** for detailed instructions.
 
 ## 🤝 Community & Support
 
-- **Issues**: Report bugs on the [GitHub Issues](../../issues) page
-- **Discussions**: Join conversations in [GitHub Discussions](../../discussions)
+- **Issues**: Report bugs on the [GitHub Issues](https://github.com/zisispolychronidis/ChatRF/issues) page
+- **Discussions**: Join conversations in [GitHub Discussions](https://github.com/zisispolychronidis/ChatRF/discussions)
 
 ## ⚖️ Legal Notice
 
