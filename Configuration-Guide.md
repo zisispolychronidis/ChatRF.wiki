@@ -824,4 +824,4 @@ Now that you understand configuration:
 
 **Pro tip:** Keep a backup of your working config file! Copy it to `config.ini.backup` before making major changes.
 
-*Questions about configuration? Ask in [GitHub Discussions](../../discussions)*
+*Questions about configuration? Ask in [GitHub Discussions](https://github.com/zisispolychronidis/ChatRF/discussions)*
