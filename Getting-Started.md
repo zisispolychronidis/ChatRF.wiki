@@ -490,11 +490,11 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
 
    #### Test AI Mode
 
-1. Press `\*` - Should announce "AI Mode activated"
+1. Press `*` - Should announce "AI Mode activated"
 2. Wait for "ding" sound
 3. Speak clearly
 4. Wait for response
-5. Press `\*` again to exit
+5. Press `*` again to exit
 
    ### Step 15: Test Audio Repeat
 
@@ -527,7 +527,7 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
 * [ ] Roger beep at end of transmission
 * [ ] CW ID transmits periodically
 * [ ] DTMF commands work (`#`, `1`, `2`, etc.)
-* [ ] AI mode activates with `\*`
+* [ ] AI mode activates with `*`
 * [ ] Weather report works (if API key configured)
 * [ ] Satellite passes work
 * [ ] No audio distortion
@@ -682,3 +682,4 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
   **🎉 You're all set! Enjoy your AI-enhanced ham radio repeater!**
 
   *Questions? Open an issue on GitHub!
+
