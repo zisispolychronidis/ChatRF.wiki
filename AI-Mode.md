@@ -658,7 +658,7 @@ if "turn on lights" in prompt.lower():
 - Check the [Troubleshooting section](#-troubleshooting-ai-mode) above
 - Review logs for error messages
 - Test components individually (Whisper, Ollama, Piper)
-- Ask in [GitHub Discussions](../../discussions)
+- Ask in [GitHub Discussions](https://github.com/zisispolychronidis/ChatRF/discussions)
 
 **Want to customize further?**
 - See [Adding Features](Adding-Features) guide
