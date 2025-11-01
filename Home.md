@@ -85,6 +85,7 @@ See the **[Getting Started Guide](Getting-Started)** for detailed instructions.
 - **[DTMF Commands](DTMF-Commands)** - Complete command reference
 - **[AI Mode](AI-Mode)** - Understanding the conversational AI
 - **[Adding Features](Adding-Features)** - Extend ChatRF with custom modules
+- **[FAQ](FAQ)** - Frequently Asked Questions
 
 ## 🎯 Use Cases
 
@@ -121,7 +122,7 @@ ChatRF is designed for licensed amateur radio operators. Users are responsible f
 
 **Ready to get started?** Head over to the **[Getting Started Guide](Getting-Started)** and build your own AI-enhanced repeater!
 
-**Have questions?** Open a discussion on GitHub.
+**Have questions?** Check the [FAQ](FAQ) or open a discussion on GitHub.
 
 ---
 
