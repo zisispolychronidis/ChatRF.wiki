@@ -126,5 +126,5 @@ ChatRF is designed for licensed amateur radio operators. Users are responsible f
 
 ---
 
-*Last updated: 30/10/2025*
-*ChatRF Version: v1*
+*Last updated: 19/11/2025*
+*ChatRF Version: v1.1*
