@@ -69,20 +69,15 @@ def __init__(self, args=None):
 
 ### Step 2: Detect DTMF Command
 
-In the `dtmf_listener()` method, add your command handler:
+In the `dtmf_listener()` method, add your command in the command map:
 
 ```python
-def dtmf_listener(self):
-    while True:
-        try:
-            detected = detect_dtmf()
-            if detected:
-                # ... existing commands ...
-                
-                elif detected == '8':
-                    if not self.play_uptime:
-                        self.play_uptime = True
-                        logger.info("Uptime playback scheduled")
+command_map = {
+            '*': ai_command,
+            '#': lambda: self.command_schedule("play_menu",    "Menu playback scheduled"),
+            # ... existing code ...
+            '8': lambda: self.command_schedule("play_uptime",    "Uptime playback scheduled"), # ← Add this
+        }
 ```
 
 ### Step 3: Implement the Feature
