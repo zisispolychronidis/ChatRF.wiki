@@ -169,30 +169,6 @@ if self.play_hello:
 
 ---
 
-## 🔊 Adding Confirmation Beeps
-
-Add audio feedback when commands are received.
-
-### In `dtmf_listener()`:
-
-```python
-elif detected == '2':
-    # Play quick confirmation beep
-    threading.Thread(
-        target=self.play_tone, 
-        args=(1000, 0.1, 0.5),  # 1000Hz, 0.1s, 50% volume
-        daemon=True
-    ).start()
-    
-    if not self.play_weather:
-        self.play_weather = True
-        logger.info("Weather playback scheduled")
-```
-
-**Note:** Use threading to prevent blocking DTMF detection.
-
----
-
 ## 🌐 Integrating External APIs
 
 ### Example: Random Quote
