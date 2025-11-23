@@ -507,7 +507,7 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
    python repeater.py           # Raspberry Pi with PTT
    ```
 
-   Speak via another radio - you should hear your audio repeated, followed by a roger beep.
+   Speak via another radio - you should hear your audio repeated, followed by a roger beep. Note: When using Baofeng and similar handheld radios, change the `channels` value to `2` and the `input_channel` to `left` in both config.ini files.
 
    ### Step 16: Full System Test
 
