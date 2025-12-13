@@ -351,6 +351,8 @@ If you want automatic PTT control via GPIO:
 
 ### Understanding Baofeng PTT (Kenwood Connector)
 
+**⚠️ Warning:** This part of the guide has not been tested thoroughly enough, I will test more to guarantee it works!
+
 Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style connector** with this pinout:
 
 ```
