@@ -418,7 +418,7 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
 
 ```bash
    # Test PTT manually
-   python3 -c "import RPi.GPIO as GPIO; GPIO.setmode(GPIO.BCM); GPIO.setup(18, GPIO.OUT); GPIO.output(18, GPIO.HIGH); input('PTT active - press Enter'); GPIO.output(18, GPIO.LOW); GPIO.cleanup()"
+   python3 -c "import gpiod; chip=gpiod.Chip('gpiochip0'); line=chip.get_line(18); line.request(consumer='ptt', type=gpiod.LINE_REQ_DIR_OUT, default_vals=[1]); input('PTT active - press Enter'); line.set_value(0); line.release(); chip.close()"
    ```
 
    Your Baofeng should transmit when GPIO goes HIGH!
