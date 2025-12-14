@@ -95,6 +95,8 @@ pip install -r requirements.txt
 * `skyfield` - Satellite tracking
 * `pytz` - Timezone handling
 
+**Note:** Pyaudio is known to output errors when trying to install. Unfortunately, that is outside of my control, and the troubleshooting will have to be done by the user.
+
 ### Step 6: Download AI Models
 
 #### Whisper Model (Speech Recognition)
@@ -177,6 +179,7 @@ The first time you run the repeater, it will create default configuration files.
 ```ini
 [Audio]
 channels = 1
+input_channel = left
 rate = 44100
 chunk = 1024
 threshold = 500          # Adjust based on your noise floor
@@ -284,7 +287,7 @@ python -c "import pyaudio; p=pyaudio.PyAudio(); [print(p.get_device_info_by_inde
 
 #### Finding the Right Threshold
 
-The `threshold` setting determines when the repeater considers audio as "signal" vs "noise":
+The `threshold` setting determines when the repeater considers audio as "signal" vs "silence":
 
 **Guidelines:**
 
@@ -292,6 +295,8 @@ The `threshold` setting determines when the repeater considers audio as "signal"
 * **Typical threshold**: 300-800
 * **Very quiet audio feed**: 500+ recommended
 * **Noisy audio feed**: Lower to 200-400
+
+**This option is the most important one, as most features depend on it, and trial-and-error is usually required to get the desired result.**
 
 ### Step 12: Create System Audio Files
 
@@ -502,14 +507,14 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
 
    Once basic tests pass, enable audio repeat:
 
-   **⚠️ Feedback Warning:** Use separate TX/RX radios!
+   **⚠️ Feedback Warning:** Use separate TX/RX radios and different uplink/downlink frequencies!
 
    ```bash
    python repeater.py --no-ptt  # Windows
    python repeater.py           # Raspberry Pi with PTT
    ```
 
-   Speak via another radio - you should hear your audio repeated, followed by a roger beep. Note: When using Baofeng and similar handheld radios, change the `channels` value to `2` and the `input_channel` to `left` in both config.ini files.
+   Speak via another radio, you should hear your audio repeated, followed by a roger beep. Note: When using Baofeng and similar handheld radios, change the `channels` value to `2` and the `input_channel` to `left` in both config.ini files.
 
    ### Step 16: Full System Test
 
