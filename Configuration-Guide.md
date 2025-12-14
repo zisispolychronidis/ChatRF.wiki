@@ -37,7 +37,7 @@ audio_boost = 5.0
 - **Description:** Number of audio channels
 - **Options:**
   - `1` - Mono (recommended for ham radio)
-  - `2` - Stereo (not typically needed)
+  - `2` - Stereo (use this if you're using a handheld as input)
 
 #### `input_channel`
 - **Type:** String
@@ -46,6 +46,8 @@ audio_boost = 5.0
 - **Options:**
   - `left` - Left Audio Channel (usually the correct one)
   - `right` - Right Audio Channel
+  - `mono` - Mono Audio Output (same as setting `channels` to 1)
+  - `stereo` - Stereo Audio Output
 
 #### `rate`
 - **Type:** Integer
@@ -459,6 +461,7 @@ AI Mode audio capture settings.
 ```ini
 [Audio]
 channels = 1
+input_channel = left
 rate = 44100
 chunk = 1024
 threshold = 500
