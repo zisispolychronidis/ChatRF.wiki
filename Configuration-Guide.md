@@ -23,6 +23,7 @@ Controls audio input/output and signal detection.
 ```ini
 [Audio]
 channels = 1
+input_channel = left
 rate = 44100
 chunk = 1024
 threshold = 500
@@ -37,6 +38,14 @@ audio_boost = 5.0
 - **Options:**
   - `1` - Mono (recommended for ham radio)
   - `2` - Stereo (not typically needed)
+
+#### `input_channel`
+- **Type:** String
+- **Default:** `left` (the default channel baofeng handhelds use for audio)
+- **Description:** Audio channel selection
+- **Options:**
+  - `left` - Left Audio Channel (usually the correct one)
+  - `right` - Right Audio Channel
 
 #### `rate`
 - **Type:** Integer
