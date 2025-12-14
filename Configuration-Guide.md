@@ -174,7 +174,7 @@ id_interval = 600
 - **Default:** `SV2TMT`
 - **Description:** **YOUR STATION CALLSIGN** ⚠️ MUST CHANGE
 - **Format:** Any valid amateur radio callsign
-- **Examples:** `W1ABC`, `K5XYZ/P`, `VE3XXX`
+- **Examples:** `W1ABC`, `SV2AAA`, `VE3XXX`
 - **Legal requirement:** Must match your license
 
 #### `wpm`
