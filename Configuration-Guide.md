@@ -29,6 +29,7 @@ chunk = 1024
 threshold = 500
 silence_time = 0.5
 audio_boost = 5.0
+output_volume = 1.0
 ```
 
 #### `channels`
@@ -93,7 +94,7 @@ audio_boost = 5.0
 #### `audio_boost`
 - **Type:** Float
 - **Default:** `5.0`
-- **Description:** Audio amplification multiplier
+- **Description:** Input audio amplification multiplier
 - **Examples:**
   - `1.0` - No boost (original volume)
   - `2.0` - Double volume
@@ -101,6 +102,11 @@ audio_boost = 5.0
   - `10.0` - Very loud (risk of distortion)
 - **Warning:** High values can cause clipping/distortion
 - **Tip:** Start at `5.0` and adjust based on your radio's output level
+
+#### `audio_boost`
+- **Type:** Float
+- **Default:** `1.0`
+- **Description:** Output audio gain control (from 0 to 5)
 
 ---
 
