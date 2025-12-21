@@ -103,7 +103,7 @@ output_volume = 1.0
 - **Warning:** High values can cause clipping/distortion
 - **Tip:** Start at `5.0` and adjust based on your radio's output level
 
-#### `audio_boost`
+#### `output_volume`
 - **Type:** Float
 - **Default:** `1.0`
 - **Description:** Output audio gain control (from 0 to 5)
