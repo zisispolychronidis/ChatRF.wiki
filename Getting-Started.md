@@ -435,67 +435,67 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
 * ⚠️ **Test with low power first** (Baofeng on low power setting)
 * ⚠️ **Verify wiring** with multimeter before connecting to radio
 
-  ### Enable PTT in Code
+### Enable PTT in Code
 
-  The PTT wrapper is already in your code! Just run normally:
+The PTT wrapper is already in your code! Just run normally:
 
-  **🐧 Raspberry Pi (with PTT):**
+**🐧 Raspberry Pi (with PTT):**
 
-  ```bash
-  python repeater.py
-  ```
+```bash
+python repeater.py
+```
 
-  **🪟 Windows (no GPIO, must disable PTT):**
+**🪟 Windows (no GPIO, must disable PTT):**
 
-  ```bash
-  python repeater.py --no-ptt
-  ```
+```bash
+python repeater.py --no-ptt
+```
 
-  The PTT will automatically key up when any audio is detected and release after silence.
+The PTT will automatically key up when any audio is detected and release after silence.
 
-  ---
+---
 
-  ## 🧪 Testing
+## 🧪 Testing
 
-  ### Step 13: First Test Run
+### Step 13: First Test Run
 
-  Start in safe mode to avoid feedback:
+Start in safe mode to avoid feedback:
 
-  **🪟 Windows:**
+**🪟 Windows:**
 
-  ```bash
-  python repeater.py --no-ptt --no-audio-repeat --no-roger
-  ```
+```bash
+python repeater.py --no-ptt --no-audio-repeat --no-roger
+```
 
-  **🐧 Raspberry Pi:**
+**🐧 Raspberry Pi:**
 
-  ```bash
-  python repeater.py --no-audio-repeat --no-roger
-  ```
+```bash
+python repeater.py --no-audio-repeat --no-roger
+```
 
-  This runs the repeater in **monitor mode** - it listens but doesn't repeat audio.
+This runs the repeater in **monitor mode** - it listens but doesn't repeat audio.
 
-  ### Step 14: Test Basic Functions
+### Step 14: Test Basic Functions
 
-  #### Test CW ID
+#### Test CW ID
 
-  Wait 10 minutes (or change `id_interval` to 30 seconds for testing) and verify your callsign is transmitted in Morse code.
+Wait 10 minutes (or change `id_interval` to 30 seconds for testing) and verify your callsign is transmitted in Morse code.
 
-  #### Test DTMF Commands
+#### Test DTMF Commands
 
-  Connect a radio and try these commands:
+Connect a radio and try these commands:
 
 * Press `#` - Should play the menu
 * Press `1` - Should announce time and date
 * Press `0` - Should play repeater info
 
-  **If DTMF doesn't work:**
+**If DTMF doesn't work:**
 
 1. Check audio input level
 2. Ensure DTMF tones are clear (not distorted)
 3. Check `threshold` setting in config
 
-   #### Test AI Mode
+#### Test AI Mode
 
 1. Press `*` - Should announce "AI Mode activated"
 2. Wait for "ding" sound
@@ -503,32 +503,32 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
 4. Wait for response
 5. Press `*` again to exit
 
-   ### Step 15: Test Audio Repeat
+### Step 15: Test Audio Repeat
 
-   Once basic tests pass, enable audio repeat:
+Once basic tests pass, enable audio repeat:
 
-   **⚠️ Feedback Warning:** Use separate TX/RX radios and different uplink/downlink frequencies!
+**⚠️ Feedback Warning:** Use separate TX/RX radios and different uplink/downlink frequencies!
 
-   ```bash
-   python repeater.py --no-ptt  # Windows
-   python repeater.py           # Raspberry Pi with PTT
-   ```
+```bash
+python repeater.py --no-ptt  # Windows
+python repeater.py           # Raspberry Pi with PTT
+```
 
-   Speak via another radio, you should hear your audio repeated, followed by a roger beep. Note: When using Baofeng and similar handheld radios, change the `channels` value to `2` and the `input_channel` to `left` in both config.ini files.
+Speak via another radio, you should hear your audio repeated, followed by a roger beep. Note: When using Baofeng and similar handheld radios, change the `channels` value to `2` and the `input_channel` to `left` in both config.ini files.
 
-   ### Step 16: Full System Test
+### Step 16: Full System Test
 
-   Run with all features enabled:
+Run with all features enabled:
 
-   ```bash
-   # Windows
-   python repeater.py --no-ptt
+```bash
+# Windows
+python repeater.py --no-ptt
 
-   # Raspberry Pi  
-   python repeater.py
-   ```
+# Raspberry Pi  
+python repeater.py
+```
 
-   **Test checklist:**
+**Test checklist:**
 
 * [ ] Audio repeats correctly
 * [ ] Roger beep at end of transmission
@@ -541,28 +541,28 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
 * [ ] No feedback loops
 * [ ] PTT triggers properly (Raspberry Pi)
 
-  ---
+---
 
-  ## 🚀 Running in Production
+## 🚀 Running in Production
 
-  ### Command-Line Options Reference
+### Command-Line Options Reference
 
-  ```bash
-  python repeater.py [OPTIONS]
+```bash
+python repeater.py [OPTIONS]
 
-  Options:
-    --no-audio-repeat     Disable audio repeating (monitor only)
-    --no-roger           Disable roger beep
-    --no-cw-id           Disable periodic CW identification
-    --no-dtmf            Disable DTMF command listening
-    --no-ptt             Disable PTT control (required on Windows)
-    --audio-boost N      Set audio boost factor (default: 5.0)
-    --threshold N        Set detection threshold (default: 500)
-  ```
+Options:
+--no-audio-repeat     Disable audio repeating (monitor only)
+--no-roger           Disable roger beep
+--no-cw-id           Disable periodic CW identification
+--no-dtmf            Disable DTMF command listening
+--no-ptt             Disable PTT control (required on Windows)
+--audio-boost N      Set audio boost factor (default: 5.0)
+--threshold N        Set detection threshold (default: 500)
+```
 
-  ### Running as a Service
+### Running as a Service
 
-  #### 🪟 Windows - Task Scheduler
+#### 🪟 Windows - Task Scheduler
 
 1. Open Task Scheduler
 2. Create Basic Task
@@ -572,53 +572,53 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
 6. Arguments: `C:\\path\\to\\chatrf\\repeater.py --no-ptt`
 7. Conditions: Uncheck "Start only if on AC power"
 
-   #### 🐧 Linux/RPi - systemd Service
+#### 🐧 Linux/RPi - systemd Service
 
-   Create `/etc/systemd/system/chatrf.service`:
+Create `/etc/systemd/system/chatrf.service`:
 
-   ```ini
-   [Unit]
-   Description=ChatRF AI Ham Radio Repeater
-   After=network.target
+```ini
+[Unit]
+Description=ChatRF AI Ham Radio Repeater
+After=network.target
 
-   [Service]
-   Type=simple
-   User=pi
-   WorkingDirectory=/home/pi/chatrf
-   ExecStart=/home/pi/chatrf/venv/bin/python repeater.py
-   Restart=always
-   RestartSec=10
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/chatrf
+ExecStart=/home/pi/chatrf/venv/bin/python repeater.py
+Restart=always
+RestartSec=10
 
-   [Install]
-   WantedBy=multi-user.target
-   ```
+[Install]
+WantedBy=multi-user.target
+```
 
-   Enable and start:
+Enable and start:
 
-   ```bash
-   sudo systemctl daemon-reload
-   sudo systemctl enable chatrf
-   sudo systemctl start chatrf
-   sudo systemctl status chatrf
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable chatrf
+sudo systemctl start chatrf
+sudo systemctl status chatrf
 
-   # View logs
-   sudo journalctl -u chatrf -f
-   ```
+# View logs
+sudo journalctl -u chatrf -f
+```
 
-   ---
+---
 
-   ## 🎓 Next Steps
+## 🎓 Next Steps
 
-   Congratulations! Your ChatRF repeater is now operational.
+Congratulations! Your ChatRF repeater is now operational.
 
-   **Learn more:**
+**Learn more:**
 
 * [**DTMF Commands Reference**](DTMF-Commands) - Complete command list
 * [**AI Mode Guide**](AI-Mode) - Conversation features and customization
 * [**Configuration Guide**](Configuration-Guide) - Detailed settings
 * [**Adding Features**](Adding-Features) - Extend ChatRF with custom modules
 
-  **Optional enhancement ideas:**
+**Optional enhancement ideas:**
 
 * Add custom memes to `audio/memes/`
 * Create fun facts in `data/databases/fun_facts.txt`
@@ -626,67 +626,66 @@ Baofeng radios (UV-5R, UV-82, BF-F8HP, etc.) use a **2.5mm/3.5mm Kenwood-style c
 * Configure satellite tracking for your favorite birds
 * Set up remote access
 
-  ---
+---
 
-  ## 📞 Your First Contact
+## 📞 Your First Contact
 
-  When ready for your first QSO:
+When ready for your first QSO:
 
 1. **Announce your presence:**
 
-   ```
-      "CQ CQ CQ, this is [YOUR_CALLSIGN] testing an AI-enhanced repeater system"
-      ```
+```
+  "CQ CQ CQ, this is [YOUR_CALLSIGN] testing an AI-enhanced repeater system"
+  ```
 
 2. **Demonstrate features:**
 
-   * "Press 2 on your DTMF pad for local weather"
-   * "Press star to talk to the AI assistant"
-   * "Press 6 for upcoming satellite passes"
+* "Press 2 on your DTMF pad for local weather"
+* "Press star to talk to the AI assistant"
+* "Press 6 for upcoming satellite passes"
 
 3. **Be prepared:**
 
-   * Monitor audio quality
-   * Stay ready to disable features if issues arise
-   * Explain to curious operators what you're running
+* Monitor audio quality
+* Stay ready to disable features if issues arise
+* Explain to curious operators what you're running
 
 4. **Be courteous:**
 
-   * Respect frequency coordination
-   * ID properly (CW ID is automatic)
-   * Don't monopolize the frequency
+* Respect frequency coordination
+* ID properly (CW ID is automatic)
+* Don't monopolize the frequency
 
-   ---
+---
 
-   ## 🆘 Quick Troubleshooting
+## 🆘 Quick Troubleshooting
 
-   **Audio not working?**
+**Audio not working?**
 
 * Check device IDs with `python -c "import pyaudio..."`
 * Verify audio cables and levels
 * Try different `threshold` values
 
-  **AI mode times out?**
+**AI mode times out?**
 
 * Check Ollama is running: `ollama list`
 * Verify Whisper model downloaded
 * Check available RAM
 
-  **DTMF not detected?**
+**DTMF not detected?**
 
 * Increase audio input gain
 * Reduce background noise
 * Try different DTMF tone duration
 
-  **PTT not working?** (Raspberry Pi)
+**PTT not working?** (Raspberry Pi)
 
 * Check GPIO wiring
 * Verify transistor circuit
 * Test GPIO: `gpio readall`
 
-  ---
+---
 
-  **🎉 You're all set! Enjoy your AI-enhanced ham radio repeater!**
+**🎉 You're all set! Enjoy your AI-enhanced ham radio repeater!**
 
-  *Questions? Open an issue on GitHub!
-
+*Questions? Open an issue on GitHub!
