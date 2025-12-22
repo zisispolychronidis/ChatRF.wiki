@@ -30,7 +30,7 @@ Before customizing ChatRF:
 ChatRF uses a **flag-based system** where:
 
 1. **DTMF listener thread** detects commands and sets flags
-2. **Main repeater loop** checks flags after silence
+2. **Main repeater loop** checks flags after silence `self.talking = False`
 3. **Feature executes** (plays audio, fetches data, etc.)
 4. **Flag is reset** to prevent repeat execution
 
