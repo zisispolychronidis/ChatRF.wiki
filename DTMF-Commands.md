@@ -653,73 +653,10 @@ Run repeater without DTMF:
 python repeater.py --no-dtmf
 ```
 
-### Adding Custom DTMF Commands
-
-To add your own DTMF command:
-
-1. **Edit `repeater.py`** in the `dtmf_listener()` method:
-
-```python
-elif detected == '8':  # New command
-    if not self.play_custom_feature:
-        self.play_custom_feature = True
-        logger.info("Custom feature scheduled")
-```
-
-2. **Add the feature handler** in `run_repeater()`:
-
-```python
-# Custom feature playback
-if self.play_custom_feature:
-    try:
-        # Your custom code here
-        self.speak_with_piper("Η προσαρμοσμένη λειτουργία σας!")
-    except Exception as e:
-        logger.error(f"Error in custom feature: {e}")
-    finally:
-        self.play_custom_feature = False
-```
-
-3. **Initialize the flag** in `__init__`:
-
-```python
-self.play_custom_feature = False
-```
-
-**Example custom features:**
-- `8` - Station statistics (uptime, QSO count)
-- `9` - Emergency/ARES information
-- `*#` - Two-key combinations for advanced features
-- Long press detection (hold key for 2+ seconds)
-
-### DTMF Sequences
-
-For more complex commands, implement sequences:
-
-```python
-# Store last DTMF digit
-self.last_dtmf = ""
-self.dtmf_sequence = []
-
-# In dtmf_listener
-if detected:
-    self.dtmf_sequence.append(detected)
-    
-    # Check for sequences
-    if self.dtmf_sequence == ['*', '7', '3']:
-        # Advanced feature triggered by *73
-        self.advanced_feature = True
-        self.dtmf_sequence = []
-```
-
-### DTMF Feedback Tones
-
-Add confirmation beeps:
-
-```python
-elif detected == '2':
-    self.play_tone(1000, 0.1)  # Quick confirmation beep
-    self.play_weather = True
+Or disable specific DTMF commands:
+```bash
+# Example to disable AI mode and weather commands
+python repeater.py --disable-dtmf * 2
 ```
 
 ---
@@ -750,39 +687,10 @@ elif detected == '2':
 - Document custom commands for users
 
 ❌ **Don't:**
-- Make DTMF menu too long (>60 seconds)
+- Make DTMF menu too long (>40 seconds)
 - Add too many commands (confusing)
 - Forget to update audio files after changes
 - Enable features without testing first
-
----
-
-## 📊 DTMF Command Statistics
-
-Track command usage:
-
-```python
-# Add to repeater.py __init__
-self.dtmf_stats = {
-    'ai_mode': 0,
-    'weather': 0,
-    'time': 0,
-    'satellites': 0,
-    # ... etc
-}
-
-# In dtmf_listener
-elif detected == '2':
-    self.dtmf_stats['weather'] += 1
-    self.play_weather = True
-```
-
-View stats with a custom command:
-```python
-elif detected == '9':
-    stats_text = f"AI mode: {self.dtmf_stats['ai_mode']}, Weather: {self.dtmf_stats['weather']}"
-    self.speak_with_piper(stats_text)
-```
 
 ---
 
