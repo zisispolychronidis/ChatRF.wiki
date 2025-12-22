@@ -465,6 +465,34 @@ fun_facts_file = data/databases/fun_facts.txt
 
 ---
 
+### [Commands] Section
+
+Settings for DTMF handling.
+
+```ini
+[Commands]
+max_commands = 3
+window_seconds = 60
+dtmf_prefix = 
+```
+
+#### `max_commands`
+- **Type:** Integer
+- **Default:** `3`
+- **Description:** Maximum number of commands allowed during the time window
+
+#### `window_seconds`
+- **Type:** Integer
+- **Default:** `60`
+- **Description:** Time window for DTMF commands
+
+#### `dtmf_prefix`
+- **Type:** String
+- **Default:** *(empty - disabled)*
+- **Description:** Prefix for allowing DTMF commands
+
+---
+
 ## 🤖 AI Mode Configuration (`aimode_config.ini`)
 
 ### [Audio] Section
