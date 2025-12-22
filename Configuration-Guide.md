@@ -165,6 +165,7 @@ callsign = SV2TMT
 wpm = 20
 farnsworth_wpm = 
 id_interval = 600
+voice_id_interval = 1200
 ```
 
 #### `tone_freq`
@@ -221,6 +222,12 @@ id_interval = 600
   - **FCC (USA):** Every 10 minutes maximum
   - **Other countries:** Check local regulations
 - **Recommended:** `600` seconds (10 minutes)
+- **Testing:** Set to `60` (1 minute) for easier testing
+
+#### `voice_id_interval`
+- **Type:** Integer (seconds)
+- **Default:** `1200` (20 minutes)
+- **Description:** How often to transmit Voice ID
 - **Testing:** Set to `60` (1 minute) for easier testing
 
 ---
@@ -471,6 +478,7 @@ input_channel = left
 rate = 44100
 chunk = 1024
 threshold = 500
+output_volume = 1
 ```
 
 **Same as main config [Audio] section.** See above for details.
@@ -531,7 +539,7 @@ temperature = 0.2
 
 #### `ollama_model`
 - **Type:** String
-- **Default:** `gemma2:2b`
+- **Default:** `gemma3`
 - **Description:** Which Ollama LLM to use
 
 #### `temperature`
@@ -545,7 +553,7 @@ temperature = 0.2
   - `0.5-0.7` - Balanced, some variation
   - `0.8-1.0` - Creative, varied responses
   - `1.5+` - Very creative, ⚠️ Potentially incoherent
-- **For ham radio:** Keep at `0.2` for accurate technical information
+- **For ham radio:** Keep at `0.2-0.7` for accurate technical information
 
 ---
 
