@@ -172,63 +172,7 @@ mkdir -p flags models
 
 ### Step 8: Configure Your Station
 
-The first time you run the repeater, it will create default configuration files. You can also create them manually:
-
-#### Basic Repeater Settings (`config/settings/config.ini`)
-
-```ini
-[Audio]
-channels = 1
-input_channel = left
-rate = 44100
-chunk = 1024
-threshold = 500          # Adjust based on your noise floor
-silence_time = 0.5       # Seconds of silence before roger beep
-audio_boost = 5.0        # Amplification (1.0 = no boost)
-
-[CW]
-callsign = CALLSIGN      # ⚠️ CHANGE THIS TO YOUR CALLSIGN
-wpm = 20                 # Words per minute
-id_interval = 600        # Identify every 10 minutes (600 seconds)
-tone_freq = 800          # CW tone frequency in Hz
-tone_volume = 1.0        # Volume (0.0 to 1.0)
-
-[Location]
-latitude = 41.08         # Your latitude
-longitude = 23.55        # Your longitude
-elevation = 50           # Elevation in meters
-timezone = Europe/Athens # Your timezone
-
-[Weather]
-api_key = your_api_key_here    # Get from openweathermap.org
-city = Serres,GR               # Your city
-cache_duration = 900           # Cache for 15 minutes
-
-[Piper]
-model_path = models/el_GR-rapunzelina-low.onnx
-temp_audio = audio/temp/piper_temp.wav
-```
-
-#### AI Mode Settings (`config/settings/aimode_config.ini`)
-
-```ini
-[AI]
-whisper_model_size = small    # tiny/base/small/medium/large
-ollama_model = gemma3      # Model you pulled with Ollama
-temperature = 0.2             # Creativity (0.0-1.0, lower = more focused)
-
-[Timing]
-default_timeout = 60          # Recording timeout in seconds
-silence_limit_seconds = 2     # Silence before ending recording
-
-[Context]
-max_context_messages = 20     # Conversation history length
-context_timeout_minutes = 30  # Clear context after inactivity
-
-[ThinkingSound]
-enabled = true                # Play melody while processing
-volume = 0.6                  # Thinking sound volume
-```
+The first time you run the repeater, it will create default configuration files. You can also create them manually. See the [Configuration Guide](Configuration-Guide) for updated details and instructions!
 
 ### Step 9: Set Up API Keys (Optional but Recommended)
 
