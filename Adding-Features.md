@@ -6,12 +6,12 @@ This guide will help you create custom modules for ChatRF. Modules allow you to 
 
 - [Getting Started](#-getting-started)
 - [Module Types](#-module-types)
-- [Creating a DTMF Module](#-creating-a-dtmf-module)
+- [Creating a DTMF Module](#creating-a-dtmf-module)
 - [Creating a Periodic Module](#-creating-a-periodic-module)
 - [Creating a Background Service Module](#-creating-a-background-service-module)
 - [Creating an Event Module](#-creating-an-event-module)
 - [Best Practices](#-best-practices)
-- [Example Modules](#-example-modules)
+- [Example Modules](#example-modules)
 
 ---
 
