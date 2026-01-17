@@ -1,599 +1,550 @@
-# Adding Custom Features
+# Adding Features
 
-ChatRF is designed to be extensible. This guide shows you how to add your own DTMF commands, create custom modules, integrate external services, and customize the repeater to fit your unique needs.
+This guide will help you create custom modules for ChatRF. Modules allow you to add new features without modifying the core repeater code.
 
-## 🎯 What You Can Customize
+## Table of Contents
 
-- ✅ Add new DTMF commands (`8`, `9`, or multi-key sequences)
-- ✅ Create custom information services
-- ✅ Integrate with external hardware (GPIO, sensors, etc.)
-- ✅ Add new audio features and effects
-- ✅ Build custom AI commands
-- ✅ Track statistics and logging
-- ✅ Interface with other ham radio software
-
-## 📋 Prerequisites
-
-Before customizing ChatRF:
-- Basic Python knowledge
-- Understanding of ChatRF architecture
-- Familiarity with the existing codebase
-- Text editor or IDE
-- Git for version control (recommended)
+- [Getting Started](#getting-started)
+- [Module Types](#module-types)
+- [Creating a DTMF Module](#creating-a-dtmf-module)
+- [Creating a Periodic Module](#creating-a-periodic-module)
+- [Creating a Background Service Module](#creating-a-background-service-module)
+- [Creating an Event Module](#creating-an-event-module)
+- [Best Practices](#best-practices)
+- [Example Modules](#example-modules)
 
 ---
 
-## 🏗️ Understanding ChatRF Architecture
+## Getting Started
 
-### How Features Work
+### File Structure
 
-ChatRF uses a **flag-based system** where:
-
-1. **DTMF listener thread** detects commands and sets flags
-2. **Main repeater loop** checks flags after silence `self.talking = False`
-3. **Feature executes** (plays audio, fetches data, etc.)
-4. **Flag is reset** to prevent repeat execution
+All modules should be placed in the `modules/` directory:
 
 ```
-DTMF Pressed → Set Flag → Wait for Silence → Execute Feature → Reset Flag
+modules/
+├── __init__.py
+├── base.py                  # Base classes (don't modify)
+├── dtmf_weather.py          # Example DTMF module
+├── dtmf_your_module.py      # Your custom module
+└── periodic_announcement.py # Example periodic module
 ```
 
-### Key Components
+### Basic Template
 
-```
-repeater.py          # Main repeater logic, DTMF handler, features
-aimode.py           # AI Mode subprocess
-dtmf.py             # DTMF tone detection
-ptt_audio_monitor.py # PTT control (Raspberry Pi)
-config/settings/    # Configuration files
-audio/system/       # System audio files
-```
-
----
-
-## 🔧 Adding a Simple DTMF Command
-
-Let's add a **station uptime** feature on DTMF `8`.
-
-### Step 1: Add the Flag
-
-In `repeater.py`, find the `__init__` method and add your flag:
+Every module inherits from one of the base classes in `modules/base.py`:
 
 ```python
-def __init__(self, args=None):
-    # ... existing code ...
-    self.play_meme = False
-    self.play_fact = False
-    self.play_uptime = False  # ← Add this
-```
+from modules.base import DTMFModule
 
-### Step 2: Detect DTMF Command
-
-In the `dtmf_listener()` method, add your command in the command map:
-
-```python
-command_map = {
-            '*': ai_command,
-            '#': lambda: self.command_schedule("play_menu",    "Menu playback scheduled"),
-            # ... existing code ...
-            '8': lambda: self.command_schedule("play_uptime",    "Uptime playback scheduled"), # ← Add this
-        }
-```
-
-### Step 3: Implement the Feature
-
-In the `run_repeater()` method, find where other features are handled (after silence detection) and add:
-
-```python
-# After the "if silent_time >= self.config.SILENCE_TIME:" block
-# and inside the feature execution section:
-
-# Station uptime
-if self.play_uptime:
-    try:
-        import time
-        uptime_seconds = time.time() - self.start_time
-        hours = int(uptime_seconds // 3600)
-        minutes = int((uptime_seconds % 3600) // 60)
-        
-        uptime_text = f"Ο σταθμός λειτουργεί για {hours} ώρες και {minutes} λεπτά."
-        logger.info(f"Speaking uptime: {uptime_text}")
-        self.speak_with_piper(uptime_text)
-    except Exception as e:
-        logger.error(f"Error during uptime playback: {e}")
-    finally:
-        self.play_uptime = False
-```
-
-### Step 4: Track Start Time
-
-In `__init__`, add:
-
-```python
-def __init__(self, args=None):
-    # ... at the end of __init__ ...
-    import time
-    self.start_time = time.time()
-```
-
-### Step 5: Update Menu
-
-Record a new menu message that includes:
-```
-"...πατήστε οκτώ για χρόνο λειτουργίας..."
-```
-
-### Done!
-
-Now pressing `8` will announce station uptime in Greek!
-
----
-
-## 🎨 Adding Custom Audio Responses
-
-### Example: Custom Greeting
-
-Let's add a "hello" command on DTMF `9`.
-
-**Step 1:** Record your greeting:
-```bash
-# Record or generate with Piper
-audio/system/hello.wav
-```
-
-**Step 2:** Add to config.ini:
-```ini
-[Paths]
-hello_file = audio/system/hello.wav
-```
-
-**Step 3:** Load in RepeaterConfig class:
-```python
-# In config.ini [Paths] section handler
-self.HELLO_FILE = self.config.get('Paths', 'hello_file', 
-                                   fallback='audio/system/hello.wav')
-```
-
-**Step 4:** Add flag and DTMF handler (same as above)
-
-**Step 5:** Play the audio:
-```python
-if self.play_hello:
-    try:
-        self.play_audio(self.config.HELLO_FILE)
-    except Exception as e:
-        logger.error(f"Error playing hello: {e}")
-    finally:
-        self.play_hello = False
-```
-
----
-
-## 🌐 Integrating External APIs
-
-### Example: Random Quote
-
-Let's fetch a random quote from an API.
-
-```python
-# Add to feature execution section
-if self.play_quote:
-    try:
-        import requests
-        
-        # Example API (use any quote API)
-        response = requests.get(
-            "https://api.quotable.io/random",
-            timeout=5
-        )
-        
-        if response.status_code == 200:
-            data = response.json()
-            quote = data['content']
-            author = data['author']
-            
-            # Translate to Greek or use English
-            quote_text = f"Quote: {quote}. By {author}."
-            self.speak_with_piper(quote_text)
-        else:
-            logger.warning("Quote API returned error")
-            self.speak_with_piper("Δεν μπόρεσα να φέρω απόσπασμα.")
-            
-    except Exception as e:
-        logger.error(f"Error fetching quote: {e}")
-    finally:
-        self.play_quote = False
-```
-
-### Best Practices for APIs
-
-✅ **Do:**
-- Use timeouts (5-10 seconds)
-- Handle errors gracefully
-- Cache results when possible
-- Respect rate limits
-- Use free/public APIs
-
-❌ **Don't:**
-- Block for too long (ties up repeater)
-- Make API calls in DTMF listener thread
-- Ignore error handling
-- Exceed API quotas
-
----
-
-## 🔌 Hardware Integration
-
-### Example: Temperature Sensor (Raspberry Pi)
-
-Read a DS18B20 temperature sensor.
-
-```python
-# Feature execution
-if self.read_temperature:
-    try:
-        # Read from sensor
-        temp_file = '/sys/bus/w1/devices/28-xxxxxxxxxxxx/w1_slave'
-        
-        with open(temp_file, 'r') as f:
-            lines = f.readlines()
-            
-        # Parse temperature
-        if 'YES' in lines[0]:
-            temp_str = lines[1].split('t=')[1]
-            temp_c = float(temp_str) / 1000.0
-            
-            temp_text = f"Η θερμοκρασία είναι {temp_c:.1f} βαθμούς Κελσίου."
-            self.speak_with_piper(temp_text)
-        else:
-            self.speak_with_piper("Σφάλμα ανάγνωσης αισθητήρα.")
-            
-    except Exception as e:
-        logger.error(f"Temperature sensor error: {e}")
-    finally:
-        self.read_temperature = False
-```
-
-### GPIO Control Example
-
-Control external devices (lights, relays, etc.):
-
-```python
-# Raspberry Pi only
-if self.toggle_light:
-    try:
-        import RPi.GPIO as GPIO
-        
-        LIGHT_PIN = 17
-        GPIO.setmode(GPIO.BCM)
-        GPIO.setup(LIGHT_PIN, GPIO.OUT)
-        
-        # Toggle
-        current = GPIO.input(LIGHT_PIN)
-        GPIO.output(LIGHT_PIN, not current)
-        
-        status = "ανοιχτό" if not current else "κλειστό"
-        self.speak_with_piper(f"Φως {status}.")
-        
-    except Exception as e:
-        logger.error(f"GPIO error: {e}")
-    finally:
-        self.toggle_light = False
-```
-
-**Safety:** Always add proper error handling for hardware interactions!
-
----
-
-## 🤖 Custom AI Commands
-
-Add special commands that the AI recognizes.
-
-### In `aimode.py`, `handle_special_commands()`:
-
-```python
-def handle_special_commands(self, text):
-    text_lower = text.lower().strip()
+class MyCustomModule(DTMFModule):
+    # Module metadata
+    name = "My Feature"
+    version = "1.0.0"
+    description = "What this module does"
+    enabled = True
     
-    # Existing commands (clear context, etc.)
-    # ...
+    # Module-specific configuration
+    dtmf_command = '8'  # For DTMF modules
     
-    # System status command
-    if "κατάσταση συστήματος" in text_lower or "system status" in text_lower:
-        import psutil
-        
-        cpu = psutil.cpu_percent(interval=1)
-        ram = psutil.virtual_memory().percent
-        disk = psutil.disk_usage('/').percent
-        
-        return (f"Χρήση επεξεργαστή: {cpu}%, "
-                f"μνήμη: {ram}%, "
-                f"δίσκος: {disk}%.")
-    
-    return None  # No special command matched
-```
-
----
-
-## 📝 Creating Custom Modules
-
-For complex features, create separate modules.
-
-### Example: `modules/aprs.py`
-
-```python
-"""
-APRS Integration Module
-Fetches APRS data for a callsign
-"""
-
-import requests
-import logging
-
-logger = logging.getLogger(__name__)
-
-def get_aprs_position(callsign):
-    """
-    Fetch last known position for a callsign
-    Returns: (lat, lon, timestamp) or None
-    """
-    try:
-        url = f"https://api.aprs.fi/api/get?name={callsign}&what=loc&apikey=YOUR_KEY&format=json"
-        response = requests.get(url, timeout=5)
-        
-        if response.status_code == 200:
-            data = response.json()
-            if data.get('entries'):
-                entry = data['entries'][0]
-                return (entry['lat'], entry['lng'], entry['time'])
-        return None
-    except Exception as e:
-        logger.error(f"APRS API error: {e}")
-        return None
-```
-
-### Use in `repeater.py`:
-
-```python
-# At top of file
-from modules.aprs import get_aprs_position
-
-# In feature execution
-if self.track_aprs:
-    try:
-        callsign = "N0CALL"  # Get from user input or config
-        position = get_aprs_position(callsign)
-        
-        if position:
-            lat, lon, timestamp = position
-            text = f"Το διακριτικό {callsign} βρέθηκε στις συντεταγμένες {lat}, {lon}."
-        else:
-            text = f"Δεν βρέθηκε θέση για το {callsign}."
-            
-        self.speak_with_piper(text)
-    except Exception as e:
-        logger.error(f"APRS tracking error: {e}")
-    finally:
-        self.track_aprs = False
-```
-
----
-
-## 🧪 Testing Your Features
-
-### Step 1: Run in Test Mode
-
-```bash
-# Run without audio repeat for safe testing
-python repeater.py --no-audio-repeat --no-ptt
-```
-
-### Step 2: Add Debug Logging
-
-```python
-# In your feature code
-logger.debug(f"Feature flag set: {self.play_custom}")
-logger.debug(f"Executing custom feature...")
-logger.debug(f"Feature completed successfully")
-```
-
-### Step 3: Test Error Handling
-
-```python
-# Deliberately cause errors to test exception handling
-if self.test_feature:
-    try:
-        # Your feature code
-        logger.info("Feature executed")
-    except Exception as e:
-        logger.error(f"Feature error: {e}", exc_info=True)
-        # Play error message to user
-        self.speak_with_piper("Σφάλμα στη λειτουργία.")
-    finally:
-        self.test_feature = False
-```
-
-### Step 4: Monitor Logs
-
-```bash
-# Watch logs in real-time
-tail -f /path/to/logfile
-
-# Or if running as systemd service
-sudo journalctl -u chatrf -f
-```
-
----
-
-## 📚 Feature Ideas (Community Challenge!)
-
-Here are some ideas to inspire you:
-
-### Information Services
-- 📻 DX Cluster integration
-- 🛰️ Real-time ISS position
-- 📡 Local repeater directory
-- 🌍 Maidenhead grid calculator
-- 📊 Contest calendar
-
-### Station Utilities  
-- 🔋 Battery voltage monitor
-- 🌡️ Temperature/humidity sensors
-- 📶 Signal strength meter
-- ⚡ Power consumption tracker
-- 🔧 Equipment status checks
-
-### Social Features
-- 📝 Leave voice messages for operators
-- 📻 QSO log announcements
-- 🎂 Birthday announcements for club members
-- 📅 Net schedule reminders
-
-### Fun Additions
-- 🎲 Random callsign generator
-- 🧮 Radio calculations (dipole length, etc.)
-- 🎯 Radio trivia game
-- 🏆 Most active user leaderboard
-
----
-
-## ✅ Feature Checklist
-
-Before deploying a new feature:
-
-- [ ] Feature flag initialized in `__init__`
-- [ ] DTMF command added to `dtmf_listener()`
-- [ ] Feature handler in `run_repeater()` after silence detection
-- [ ] Error handling with try/except/finally
-- [ ] Flag reset in finally block
-- [ ] Logging added (info and error levels)
-- [ ] Tested in isolation
-- [ ] Menu audio updated (if needed)
-- [ ] Configuration added to config.ini (if needed)
-
----
-
-## 🎯 Best Practices
-
-### Code Organization
-
-✅ **Do:**
-- Keep features self-contained
-- Use descriptive flag names (`play_uptime` not `flag8`)
-- Add comments explaining complex logic
-- Follow existing code patterns
-- Create modules for complex features
-
-❌ **Don't:**
-- Modify core repeater logic unnecessarily
-- Add features directly to DTMF listener thread
-- Forget error handling
-- Leave debug print statements
-
-### Performance
-
-✅ **Do:**
-- Keep feature execution fast (<5 seconds)
-- Use threading for long operations
-- Cache API responses
-- Profile CPU/RAM usage
-
-❌ **Don't:**
-- Block repeater for extended periods
-- Make synchronous API calls without timeouts
-- Load large files repeatedly
-- Ignore memory leaks
-
-### User Experience
-
-✅ **Do:**
-- Provide audio feedback
-- Handle errors gracefully
-- Keep responses concise
-- Test with real radios
-- Document new DTMF commands
-
-❌ **Don't:**
-- Play excessively long audio
-- Leave users guessing (silence = error?)
-- Assume features always work
-- Forget to update the menu
-
----
-
-## 🆘 Troubleshooting Custom Features
-
-### Feature Doesn't Execute
-
-**Check:**
-1. Is flag initialized in `__init__`?
-2. Is DTMF command setting the flag?
-3. Is feature code in the right place (after silence)?
-4. Are there any Python syntax errors?
-5. Check logs for exceptions
-
-### Feature Executes Multiple Times
-
-**Solution:**
-```python
-# Ensure flag is reset in finally block
-if self.my_feature:
-    try:
-        # Feature code
+    def initialize(self):
+        """Called when module loads"""
         pass
-    except Exception as e:
-        logger.error(f"Error: {e}")
-    finally:
-        self.my_feature = False  # ← Must be here!
+    
+    def cleanup(self):
+        """Called on shutdown"""
+        pass
 ```
 
-### Feature Breaks Repeater
+---
 
-**Debug steps:**
-1. Comment out feature code
-2. Restart repeater
-3. Add logging to feature
-4. Test in isolation
-5. Check for blocking operations
+## Module Types
+
+ChatRF supports four types of modules:
+
+| Type | Use Case | Example |
+|------|----------|---------|
+| **DTMF Module** | Triggered by DTMF tones | Weather report, time announcement |
+| **Periodic Module** | Runs on a schedule | Station ID, hourly announcement |
+| **Background Service** | Runs continuously | Custom DTMF decoder, monitoring |
+| **Event Module** | Responds to events | Log transmissions, statistics |
 
 ---
 
-## 🎓 Learning Resources
+## Creating a DTMF Module
 
-### Python Libraries
-- **Requests** - API calls: [docs.python-requests.org](https://docs.python-requests.org/)
-- **PyAudio** - Audio I/O: [people.csail.mit.edu/hubert/pyaudio/](https://people.csail.mit.edu/hubert/pyaudio/)
-- **NumPy** - Audio processing: [numpy.org](https://numpy.org/)
+DTMF modules are triggered when specific DTMF tones are received (0-9, *, #).
 
-### Ham Radio APIs
-- **APRS.fi** - APRS tracking
-- **QRZ.com** - Callsign lookups (requires subscription)
-- **HamQSL** - Solar/propagation data (free)
-- **Celestrak** - Satellite TLEs (free)
+### Template
 
-### Related Documentation
-- **[Configuration Guide](Configuration-Guide)** - Understand settings
-- **[DTMF Commands](DTMF-Commands)** - Existing features
-- **[AI Mode](AI-Mode)** - Extend AI functionality
+```python
+from modules.base import DTMFModule
+
+class WeatherModule(DTMFModule):
+    # Metadata
+    name = "Weather Report"
+    version = "1.0.0"
+    description = "Current weather conditions"
+    
+    # DTMF Configuration
+    dtmf_command = '2'           # DTMF key that triggers this
+    requires_rate_limit = True   # Apply rate limiting
+    
+    def initialize(self):
+        """
+        Called once when the module is loaded.
+        Use this for setup, validation, loading files, etc.
+        """
+        self.logger.info(f"Weather module initialized")
+    
+    def handle_command(self):
+        """
+        Called when DTMF command is received.
+        Should be NON-BLOCKING - just set a flag here.
+        """
+        # Set flag to schedule execution
+        flag_name = self.repeater.module_manager._create_flag_name(self.name)
+        self.repeater.module_manager.set_flag(flag_name)
+    
+    def execute(self):
+        """
+        Called by main loop when flag is set.
+        This is where you do the actual work (can block).
+        """
+        # Get weather data
+        weather = self.get_weather()
+        
+        # Speak it
+        self.repeater.speak_with_piper(f"The weather is {weather}")
+    
+    def get_weather(self):
+        """Your custom helper methods"""
+        return "sunny"
+    
+    def can_execute(self):
+        """
+        Optional: Add conditions for execution.
+        Return False to block execution.
+        """
+        # Example: Don't run during AI mode
+        if self.repeater.ai_mode_running:
+            return False
+        return True
+    
+    def cleanup(self):
+        """Called on shutdown"""
+        self.logger.info("Weather module shutting down")
+```
+
+### Key Points
+
+- **`dtmf_command`**: Must be unique (0-9, *, #)
+- **`handle_command()`**: Sets a flag, returns immediately
+- **`execute()`**: Does the actual work after transmission ends
+- **`can_execute()`**: Optional conditions to prevent execution
+
+### Accessing Repeater Functions
+
+Inside your module, you have access to:
+
+```python
+# Audio playback
+self.repeater.play_audio("path/to/file.wav")
+self.repeater.play_tone(frequency=800, duration=0.2)
+
+# Flags
+self.repeater.talking
+
+# Text-to-speech
+self.repeater.speak_with_piper("Hello world")
+
+# Morse code
+self.repeater.play_text_morse("SV2TMT")
+
+# Configuration
+self.config.CALLSIGN
+self.config.RATE
+self.config.WEATHER_API_KEY  # Any config value
+
+# Logging
+self.logger.info("Message")
+self.logger.error("Error message")
+```
 
 ---
 
-## 🤝 Contributing Your Features
+## Creating a Periodic Module
 
-Created something awesome? Share it!
+Periodic modules run automatically on a schedule (e.g., every 10 minutes).
 
-1. **Fork the repository**
-2. **Create a feature branch:** `git checkout -b feature/my-awesome-feature`
-3. **Commit your changes:** `git commit -am 'Add awesome feature'`
-4. **Push to branch:** `git push origin feature/my-awesome-feature`
-5. **Open a Pull Request** with:
-   - Description of the feature
-   - DTMF command(s) used
-   - Dependencies added (if any)
-   - Testing notes
+### Template
+
+```python
+from modules.base import PeriodicModule
+
+class HourlyAnnouncementModule(PeriodicModule):
+    # Metadata
+    name = "Hourly Announcement"
+    version = "1.0.0"
+    description = "Announces time every hour"
+    
+    # Periodic Configuration
+    interval_seconds = 3600      # Run every hour
+    run_immediately = False      # Don't run on startup
+    wait_for_silence = True      # Wait for radio silence
+    
+    def execute(self):
+        """
+        This runs automatically every interval_seconds.
+        """
+        from datetime import datetime
+        
+        hour = datetime.now().hour
+        self.repeater.speak_with_piper(f"The time is {hour} o'clock")
+```
+
+### Key Points
+
+- **`interval_seconds`**: How often to run (in seconds)
+- **`run_immediately`**: Run once on startup?
+- **`wait_for_silence`**: Wait for no transmission before running?
+- Runs in its own thread automatically
 
 ---
 
-**Ready to extend ChatRF?** Start with a simple feature and work your way up. The community is excited to see what you build!
+## Creating a Background Service Module
 
-*Questions? Ask in [GitHub Discussions](https://github.com/zisispolychronidis/ChatRF/discussions) - I'm here to help!*
+Background services run continuously in their own thread.
+
+### Template
+
+```python
+from modules.base import BackgroundServiceModule
+import time
+
+class MonitoringModule(BackgroundServiceModule):
+    # Metadata
+    name = "Signal Monitor"
+    version = "1.0.0"
+    description = "Monitors signal strength"
+    
+    def run(self):
+        """
+        Main loop - runs continuously.
+        Must check self._stop_event regularly to allow shutdown.
+        """
+        while not self._stop_event.is_set():
+            # Do work
+            signal_strength = self.measure_signal()
+            self.logger.debug(f"Signal: {signal_strength}")
+            
+            # Sleep but check stop event
+            self._stop_event.wait(1.0)  # Check every second
+    
+    def measure_signal(self):
+        """Your custom logic"""
+        return 100
+```
+
+### Key Points
+
+- **`run()`**: Main loop, runs continuously
+- Must check **`self._stop_event`** to allow clean shutdown
+- Use **`self._stop_event.wait(seconds)`** instead of `time.sleep()`
+
+---
+
+## Creating an Event Module
+
+Event modules respond to specific repeater events.
+
+### Template
+
+```python
+from modules.base import EventModule
+
+class TransmissionLoggerModule(EventModule):
+    # Metadata
+    name = "Transmission Logger"
+    version = "1.0.0"
+    description = "Logs all transmissions"
+    
+    def on_transmission_start(self):
+        """Called when someone starts talking"""
+        self.logger.info("Transmission started")
+    
+    def on_transmission_end(self):
+        """Called when transmission ends"""
+        self.logger.info("Transmission ended")
+    
+    def on_carrier_detect(self):
+        """Called when carrier is first detected"""
+        pass
+```
+
+### Available Events
+
+- `on_transmission_start()` - When someone starts talking
+- `on_transmission_end()` - When transmission ends (before roger beep)
+- `on_silence()` - When silence is detected
+
+---
+
+## Best Practices
+
+### 1. **Non-Blocking Operations**
+
+For DTMF modules, `handle_command()` must return quickly:
+
+✅ **Good:**
+```python
+def handle_command(self):
+    flag_name = self.repeater.module_manager._create_flag_name(self.name)
+    self.repeater.module_manager.set_flag(flag_name)
+```
+
+❌ **Bad:**
+```python
+def handle_command(self):
+    # This blocks the DTMF listener!
+    time.sleep(10)
+    self.repeater.speak_with_piper("Hello")
+```
+
+### 2. **Error Handling**
+
+Always wrap your code in try/except:
+
+```python
+def execute(self):
+    try:
+        # Your code
+        result = self.do_something()
+        self.repeater.speak_with_piper(result)
+    except Exception as e:
+        self.logger.error(f"Error in module: {e}")
+        # Optionally notify user
+        self.repeater.speak_with_piper("An error occurred")
+```
+
+### 3. **Configuration**
+
+Add custom config to `config.ini`:
+
+```ini
+[YourModule]
+api_key = your_key_here
+timeout = 30
+```
+
+Access in your module:
+
+```python
+def initialize(self):
+    self.api_key = self.config.config.get('YourModule', 'api_key', fallback='')
+    if not self.api_key:
+        self.logger.warning("No API key configured!")
+```
+
+### 4. **Resource Cleanup**
+
+Always clean up resources:
+
+```python
+def initialize(self):
+    self.file_handle = open("data.txt", "w")
+
+def cleanup(self):
+    if self.file_handle:
+        self.file_handle.close()
+```
+
+---
+
+## Example Modules
+
+### Simple DTMF Command
+
+```python
+from modules.base import DTMFModule
+
+class PingModule(DTMFModule):
+    name = "Ping"
+    version = "1.0.0"
+    description = "Responds with pong"
+    dtmf_command = '9'
+    
+    def handle_command(self):
+        flag_name = self.repeater.module_manager._create_flag_name(self.name)
+        self.repeater.module_manager.set_flag(flag_name)
+    
+    def execute(self):
+        self.repeater.speak_with_piper("Pong!")
+```
+
+### DTMF with API Call
+
+```python
+from modules.base import DTMFModule
+import requests
+
+class JokeModule(DTMFModule):
+    name = "Random Joke"
+    version = "1.0.0"
+    description = "Tells a random joke"
+    dtmf_command = '8'
+    
+    def handle_command(self):
+        flag_name = self.repeater.module_manager._create_flag_name(self.name)
+        self.repeater.module_manager.set_flag(flag_name)
+    
+    def execute(self):
+        try:
+            response = requests.get("https://official-joke-api.appspot.com/random_joke", timeout=5)
+            joke = response.json()
+            text = f"{joke['setup']} ... {joke['punchline']}"
+            self.repeater.speak_with_piper(text)
+        except Exception as e:
+            self.logger.error(f"Failed to get joke: {e}")
+            self.repeater.speak_with_piper("Sorry, couldn't get a joke right now")
+```
+
+### Periodic Announcement
+
+```python
+from modules.base import PeriodicModule
+from datetime import datetime
+
+class NewsModule(PeriodicModule):
+    name = "News Update"
+    version = "1.0.0"
+    description = "Hourly news headlines"
+    interval_seconds = 3600  # Every hour
+    wait_for_silence = True
+    
+    def execute(self):
+        hour = datetime.now().hour
+        
+        # Only announce during certain hours
+        if 8 <= hour <= 22:  # 8 AM to 10 PM
+            headlines = self.fetch_news()
+            self.repeater.speak_with_piper(f"News headlines: {headlines}")
+    
+    def fetch_news(self):
+        # Your news fetching logic
+        return "All quiet on the western front"
+```
+
+---
+
+## Troubleshooting
+
+### Module Not Loading
+
+Check the log file for errors:
+```bash
+tail -f logs/repeater.log | grep "Module"
+```
+
+Common issues:
+- **Syntax errors** in your module file
+- **Missing imports** (install required packages)
+- **`dtmf_command` conflict** with another module
+- **Module disabled** in config via `DISABLED_DTMF_COMMANDS`
+
+### Module Loaded But Not Working
+
+- Check if `handle_command()` and `execute()` are both implemented
+- Verify `dtmf_command` is set correctly
+- Check `can_execute()` - might be blocking execution
+- Look for errors in `logs/repeater_errors.log`
+
+### DTMF Command Not Recognized
+
+- Make sure command isn't in `DISABLED_DTMF_COMMANDS` in config
+- Check for conflicts with hardcoded commands (0-3, 7, *, #)
+- Verify DTMF detection is working (check logs)
+
+---
+
+## Advanced Topics
+
+### Adding Custom Config Section
+
+1. Edit `config/settings/config.ini`:
+```ini
+[MyModule]
+api_key = abc123
+endpoint = https://api.example.com
+cache_duration = 300
+```
+
+2. Access in your module:
+```python
+def initialize(self):
+    self.api_key = self.config.config.get('MyModule', 'api_key')
+    self.endpoint = self.config.config.get('MyModule', 'endpoint')
+    self.cache_duration = self.config.config.getint('MyModule', 'cache_duration')
+```
+
+### Using External Dependencies
+
+If your module needs extra packages:
+
+1. Document them in your module:
+```python
+"""
+Weather Module
+
+Dependencies:
+    pip install requests pyowm
+"""
+```
+
+2. Check if installed:
+```python
+def initialize(self):
+    try:
+        import pyowm
+        self.owm = pyowm.OWM(self.api_key)
+    except ImportError:
+        self.logger.error("pyowm not installed! Run: pip install pyowm")
+        self.enabled = False
+```
+
+### Sharing Data Between Modules
+
+Use the repeater instance:
+
+```python
+# Module A - stores data
+def execute(self):
+    self.repeater.shared_data = {"value": 123}
+
+# Module B - reads data
+def execute(self):
+    if hasattr(self.repeater, 'shared_data'):
+        value = self.repeater.shared_data.get("value")
+```
+
+---
+
+## Contributing
+
+Want to share your module with the community?
+
+1. Test thoroughly
+2. Add clear documentation
+3. Include a README with dependencies
+4. Upload to GitHub
+5. Feel free to share it in ChatRF Discussions!
+
+---
+
+## Getting Help
+
+- **GitHub Issues**: Report bugs or request features
+- **Discussions**: Ask questions, share ideas
+- **Examples**: Check the `modules/` folder for working examples
+
+Happy coding! 73 🎙️📡
