@@ -1,8 +1,8 @@
-# Adding Features
+# 🛠️ Adding Features
 
 This guide will help you create custom modules for ChatRF. Modules allow you to add new features without modifying the core repeater code.
 
-## Table of Contents
+## 📚 Table of Contents
 
 - [Getting Started](#getting-started)
 - [Module Types](#module-types)
@@ -15,7 +15,7 @@ This guide will help you create custom modules for ChatRF. Modules allow you to 
 
 ---
 
-## Getting Started
+## 🎯 Getting Started
 
 ### File Structure
 
@@ -30,7 +30,7 @@ modules/
 └── periodic_announcement.py # Example periodic module
 ```
 
-### Basic Template
+### 📃 Basic Template
 
 Every module inherits from one of the base classes in `modules/base.py`:
 
@@ -173,7 +173,7 @@ self.logger.error("Error message")
 
 ---
 
-## Creating a Periodic Module
+## 🕒 Creating a Periodic Module
 
 Periodic modules run automatically on a schedule (e.g., every 10 minutes).
 
@@ -212,7 +212,7 @@ class HourlyAnnouncementModule(PeriodicModule):
 
 ---
 
-## Creating a Background Service Module
+## 🛠️ Creating a Background Service Module
 
 Background services run continuously in their own thread.
 
@@ -254,7 +254,7 @@ class MonitoringModule(BackgroundServiceModule):
 
 ---
 
-## Creating an Event Module
+## ✨ Creating an Event Module
 
 Event modules respond to specific repeater events.
 
@@ -290,7 +290,7 @@ class TransmissionLoggerModule(EventModule):
 
 ---
 
-## Best Practices
+## 😃 Best Practices
 
 ### 1. **Non-Blocking Operations**
 
@@ -437,7 +437,7 @@ class NewsModule(PeriodicModule):
 
 ---
 
-## Troubleshooting
+## 🆘 Troubleshooting
 
 ### Module Not Loading
 
@@ -529,7 +529,7 @@ def execute(self):
 
 ---
 
-## Contributing
+## 🤝 Contributing
 
 Want to share your module with the community?
 
@@ -541,7 +541,7 @@ Want to share your module with the community?
 
 ---
 
-## Getting Help
+## 🆘 Getting Help
 
 - **GitHub Issues**: Report bugs or request features
 - **Discussions**: Ask questions, share ideas
