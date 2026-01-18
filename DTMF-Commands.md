@@ -586,22 +586,11 @@ audio/memes/
 ```
 
 **Audio Requirements:**
-- **Format:** WAV (PCM)
+- **Format:** WAV (PCM) or MP3
 - **Channels:** Mono preferred (stereo works)
 - **Sample Rate:** 44.1kHz or 48kHz
 - **Bit Depth:** 16-bit
 - **Length:** Keep under 10 seconds for best experience
-
-**Converting Audio Files:**
-```bash
-# Using ffmpeg to convert any audio to proper format
-ffmpeg -i input.mp3 -ar 44100 -ac 1 -sample_fmt s16 output.wav
-
-# Batch convert all files in a folder
-for file in *.mp3; do
-    ffmpeg -i "$file" -ar 44100 -ac 1 "${file%.mp3}.wav"
-done
-```
 
 **Ideas for Memes:**
 - Classic sound effects (airhorn, sad trombone, crickets)
