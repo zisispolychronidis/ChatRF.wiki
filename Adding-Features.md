@@ -290,6 +290,36 @@ class TransmissionLoggerModule(EventModule):
 
 ---
 
+## 🤖 Custom AI Commands
+
+Add special commands that the AI recognizes.
+
+### In `aimode.py`, `handle_special_commands()`:
+
+```python
+def handle_special_commands(self, text):
+    text_lower = text.lower().strip()
+    
+    # Existing commands (clear context, etc.)
+    # ...
+    
+    # System status command
+    if "κατάσταση συστήματος" in text_lower or "system status" in text_lower:
+        import psutil
+        
+        cpu = psutil.cpu_percent(interval=1)
+        ram = psutil.virtual_memory().percent
+        disk = psutil.disk_usage('/').percent
+        
+        return (f"Χρήση επεξεργαστή: {cpu}%, "
+                f"μνήμη: {ram}%, "
+                f"δίσκος: {disk}%.")
+    
+    return None  # No special command matched
+```
+
+---
+
 ## 😃 Best Practices
 
 ### 1. **Non-Blocking Operations**
@@ -529,6 +559,26 @@ def execute(self):
 
 ---
 
+## 🎓 Learning Resources
+
+### Python Libraries
+- **Requests** - API calls: [docs.python-requests.org](https://docs.python-requests.org/)
+- **PyAudio** - Audio I/O: [people.csail.mit.edu/hubert/pyaudio/](https://people.csail.mit.edu/hubert/pyaudio/)
+- **NumPy** - Audio processing: [numpy.org](https://numpy.org/)
+
+### Ham Radio APIs
+- **APRS.fi** - APRS tracking
+- **QRZ.com** - Callsign lookups (requires subscription)
+- **HamQSL** - Solar/propagation data (free)
+- **Celestrak** - Satellite TLEs (free)
+
+### Related Documentation
+- **[Configuration Guide](Configuration-Guide)** - Understand settings
+- **[DTMF Commands](DTMF-Commands)** - Existing features
+- **[AI Mode](AI-Mode)** - Extend AI functionality
+
+---
+
 ## 🤝 Contributing
 
 Want to share your module with the community?
@@ -539,12 +589,12 @@ Want to share your module with the community?
 4. Upload to GitHub
 5. Feel free to share it in ChatRF Discussions!
 
+**See [Contributing Guidelines](Contributing) for more details.**
+
 ---
 
-## 🆘 Getting Help
+**Ready to extend ChatRF?** Start with a simple feature and work your way up. The community is excited to see what you build!
 
-- **GitHub Issues**: Report bugs or request features
-- **Discussions**: Ask questions, share ideas
-- **Examples**: Check the `modules/` folder for working examples
+*Questions? Ask in [GitHub Discussions](../../discussions) - we're here to help!*
 
 Happy coding! 73 🎙️📡
