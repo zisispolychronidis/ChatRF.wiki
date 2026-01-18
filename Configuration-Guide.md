@@ -545,7 +545,7 @@ system_prompt_file = config/prompts/system_prompt.txt
 - **Type:** String (file path)
 - **Default:** `config/prompts/system_prompt.txt`
 - **Description:** AI personality and instructions
-- **See:** [AI Mode Guide - Customizing Personality](AI-Mode#customizing-ai-personality)
+- **See:** [AI Mode Guide - Customizing Personality](AI-Mode#-customizing-ai-personality)
 
 ---
 
