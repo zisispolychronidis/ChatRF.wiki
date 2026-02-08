@@ -558,6 +558,11 @@ Language model settings.
 whisper_model_size = small
 ollama_model = gemma3
 temperature = 0.2
+ollama_host = localhost
+ollama_port = 11434
+ollama_use_https = false
+auto_adjust_timeout = true
+preload_model = false
 ```
 
 #### `whisper_model_size`
@@ -583,6 +588,36 @@ temperature = 0.2
   - `1.5+` - Very creative, ⚠️ Potentially incoherent
 - **For ham radio:** Keep at `0.2-0.7` for accurate technical information
 
+#### `ollama_host`
+- **Type:** String
+- **Default:** `localhost`
+- **Description:** The IP address where the Ollama server is running
+
+#### `ollama_host`
+- **Type:** Int
+- **Default:** `11434`
+- **Description:** The port of the Ollama server
+
+#### `ollama_use_https`
+- **Type:** Boolean
+- **Default:** `False`
+- **Description:** Whether the Ollama server is using the HTTPS protocol
+
+#### `ollama_api_key`
+- **Type:** String
+- **Default:** ``
+- **Description:** For future auth support
+
+#### `auto_adjust_timeout`
+- **Type:** Boolean
+- **Default:** `True`
+- **Description:** Whether the LLM timeout is adjusted when loading the model
+
+#### `preload_model`
+- **Type:** Boolean
+- **Default:** `False`
+- **Description:** Whether to preload the Ollama model
+
 ---
 
 ### [Timing] Section
@@ -593,6 +628,8 @@ Timeout and recording settings.
 [Timing]
 default_timeout = 60
 silence_limit_seconds = 2
+llm_timeout = 45
+llm_connect_timeout = 10
 ```
 
 #### `default_timeout`
@@ -612,6 +649,23 @@ silence_limit_seconds = 2
   - **Shorter** (1s): Ends recording quickly, may cut off slow speakers
   - **Longer** (3s): More forgiving, but delays transcription
 - **Recommended:** `2` seconds for most users
+
+#### `llm_timeout`
+- **Type:** Integer (seconds)
+- **Default:** `45`
+- **Description:** Max time for LLM response
+- **Impact:**
+  - **Too short** (10s): AI might not finish generation
+  - **Too long** (120s): Ties up repeater
+- **Recommended:** `30` for smaller models, `60` for larger models
+
+#### `llm_connect_timeout`
+- **Type:** Integer (seconds)
+- **Default:** `10`
+- **Description:** Max time for connecting to the Ollama server
+- **Impact:**
+  - **Too short** (2s): Might not connect in time
+  - **Too long** (30s): Waits too long if not connected
 
 ---
 
