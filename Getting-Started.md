@@ -95,7 +95,9 @@ pip install -r requirements.txt
 * `skyfield` - Satellite tracking
 * `pytz` - Timezone handling
 
-**Note:** Pyaudio is known to output errors when trying to install. Unfortunately, that is outside of my control, and the troubleshooting will have to be done by the user.
+If you encounter a missing package error about `pyaudioop`, do `pip install audioop-lts`.
+
+**Note:** Pyaudio is known to often output errors when trying to install. Unfortunately, that is outside of my control and the troubleshooting will have to be done by the user, as solutions vary.
 
 ### Step 6: Download AI Models
 
