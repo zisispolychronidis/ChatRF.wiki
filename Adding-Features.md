@@ -277,16 +277,13 @@ class TransmissionLoggerModule(EventModule):
         """Called when transmission ends"""
         self.logger.info("Transmission ended")
     
-    def on_carrier_detect(self):
-        """Called when carrier is first detected"""
-        pass
 ```
 
 ### Available Events
 
 - `on_transmission_start()` - When someone starts talking
 - `on_transmission_end()` - When transmission ends (before roger beep)
-- `on_silence()` - When silence is detected
+- `on_silence()` - When the repeater becomes completely silent
 
 ---
 
