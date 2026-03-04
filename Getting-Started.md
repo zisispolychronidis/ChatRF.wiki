@@ -137,8 +137,6 @@ curl -fsSL https://ollama.ai/install.sh | sh
 ollama pull gemma3n # Or any model you want
 ```
 
-**💡 Tip:** For Raspberry Pi 5 with 4GB RAM, `gemma3n` is recommended, as it is a very small model.
-
 #### Piper Voice (Text-to-Speech)
 
 ```bash
@@ -146,12 +144,12 @@ ollama pull gemma3n # Or any model you want
 pip install piper-tts
 
 # Download the voice model
-python -m piper.download_voices el_GR-rapunzelina-low
+python -m piper.download_voices el_GR-rapunzelina-medium
 
 # Create models directory and move files
 mkdir -p models
-mv el_GR-rapunzelina-low.onnx models/
-mv el_GR-rapunzelina-low.onnx.json models/
+mv el_GR-rapunzelina-medium.onnx models/
+mv el_GR-rapunzelina-medium.onnx.json models/
 ```
 
 **Other language options:**
