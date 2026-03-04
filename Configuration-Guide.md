@@ -27,6 +27,7 @@ input_channel = left
 rate = 44100
 chunk = 1024
 threshold = 500
+min_talking = 0.2
 silence_time = 0.5
 audio_boost = 5.0
 output_volume = 1.0
@@ -83,6 +84,11 @@ output_device = -1
   - Quiet audio feed: `400-600`
   - Moderate noise: `600-800`
   - Noisy audio feed: `800-1200`
+
+#### `min_talking`
+- **Type:** Float (seconds)
+- **Default:** `0.2`
+- **Description:** Minimum audio duration that is considered speech
 
 #### `silence_time`
 - **Type:** Float (seconds)
@@ -518,6 +524,7 @@ input_channel = left
 rate = 44100
 chunk = 1024
 threshold = 500
+min_talking = 0.2
 output_volume = 1
 input_device = -1
 output_device = -1
