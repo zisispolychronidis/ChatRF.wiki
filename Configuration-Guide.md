@@ -30,6 +30,8 @@ threshold = 500
 silence_time = 0.5
 audio_boost = 5.0
 output_volume = 1.0
+input_device = -1
+output_device = -1
 ```
 
 #### `channels`
@@ -107,6 +109,16 @@ output_volume = 1.0
 - **Type:** Float
 - **Default:** `1.0`
 - **Description:** Output audio gain control (from 0 to 5)
+
+#### `input_device`
+- **Type:** Integer
+- **Default:** `-1` (default audio device)
+- **Description:** Input Audio Device ID
+
+#### `output_device`
+- **Type:** Integer
+- **Default:** `-1` (default audio device)
+- **Description:** Output Audio Device ID
 
 ---
 
