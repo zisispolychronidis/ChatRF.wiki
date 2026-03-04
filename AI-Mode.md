@@ -170,6 +170,15 @@ Or any other model that Ollama can run!
 ollama pull gemma3
 ```
 
+💡 Ollama now has **cloud models** you can use that run on their servers, giving you access to high-quality models with almost no RAM!
+
+**To use cloud models, run:**
+```bash
+ollama login
+```
+
+And then use a cloud model in `aimode_config.ini`, like `gpt-oss:120b-cloud`.
+
 ### Temperature Setting
 
 Controls response randomness and creativity:
