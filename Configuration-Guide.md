@@ -179,7 +179,7 @@ Morse code identification settings.
 tone_freq = 800
 tone_duration = 0.2
 tone_volume = 1.0
-callsign = SV2TMT
+callsign = N0CALL
 wpm = 20
 farnsworth_wpm = 
 id_interval = 600
@@ -207,7 +207,7 @@ voice_id_interval = 1200
 
 #### `callsign`
 - **Type:** String
-- **Default:** `SV2TMT`
+- **Default:** `N0CALL`
 - **Description:** **YOUR STATION CALLSIGN** ⚠️ MUST CHANGE
 - **Format:** Any valid amateur radio callsign
 - **Examples:** `W1ABC`, `SV2AAA`, `VE3XXX`
@@ -771,7 +771,7 @@ volume = 0.6
 
 ❌ **Don't:**
 - Share your API keys publicly
-- Use default callsign `SV2TMT` (change it!)
+- Use default callsign `N0CALL` (change it!)
 
 ### Performance
 
@@ -865,7 +865,7 @@ python repeater.py
 ```ini
 threshold = 500          # Integer, no quotes
 temperature = 0.2        # Float, decimal point
-callsign = SV2TMT        # String, no quotes
+callsign = N0CALL        # String, no quotes
 enabled = true           # Boolean, lowercase
 ```
 
