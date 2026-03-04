@@ -519,6 +519,8 @@ rate = 44100
 chunk = 1024
 threshold = 500
 output_volume = 1
+input_device = -1
+output_device = -1
 ```
 
 **Same as main config [Audio] section.** See above for details.
