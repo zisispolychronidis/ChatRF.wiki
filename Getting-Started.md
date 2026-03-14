@@ -49,7 +49,7 @@ python3 --version
 
 ```bash
 # Audio libraries
-sudo apt install portaudio19-dev python3-pyaudio
+sudo apt install portaudio19-dev python3-pyaudio pipewire pulseaudio
 
 # System utilities
 sudo apt install git ffmpeg
@@ -228,14 +228,6 @@ python -c "import pyaudio; p=pyaudio.PyAudio(); [print(p.get_device_info_by_inde
 2: Microsoft Sound Mapper - Output
 3: Speakers (USB Audio Device)
 ```
-
-#### Install PipeWire/PulseAudio (Linux Only)
-
-```bash
-sudo apt install pipewire pulseaudio
-```
-
-This step is **important**!
 
 #### Finding the Right Threshold
 
