@@ -557,6 +557,7 @@ Congratulations! Your ChatRF repeater is now operational.
 
 **Learn more:**
 
+* [**Hardware Configuration Guide**](https://github.com/zisispolychronidis/ChatRF/wiki/Hardware-Configuration) - Learn how to setup your hardware
 * [**DTMF Commands Reference**](DTMF-Commands) - Complete command list
 * [**AI Mode Guide**](AI-Mode) - Conversation features and customization
 * [**Configuration Guide**](Configuration-Guide) - Detailed settings
