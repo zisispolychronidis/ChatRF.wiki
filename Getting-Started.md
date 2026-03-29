@@ -16,7 +16,7 @@ Before you begin, make sure you have:
 
 ## 💻 Installation
 
-### Step 1: Install Python 3.8+
+### Step 1: Install Python 3.13+
 
 **🪟 Windows:**
 
