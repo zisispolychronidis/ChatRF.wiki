@@ -495,13 +495,15 @@ python repeater.py
 python repeater.py [OPTIONS]
 
 Options:
---no-audio-repeat     Disable audio repeating (monitor only)
---no-roger           Disable roger beep
---no-cw-id           Disable periodic CW identification
---no-dtmf            Disable DTMF command listening
---no-ptt             Disable PTT control (required on Windows)
---audio-boost N      Set audio boost factor (default: 5.0)
---threshold N        Set detection threshold (default: 500)
+--no-audio-repeat         Disable audio repeating (monitor only)
+--no-roger                Disable roger beep
+--no-cw-id                Disable periodic CW identification
+--no-voice-id             Disable periodic voice/audio identification
+--disable-dtmf [CMD ...]  Disable specific DTMF commands
+--no-dtmf                 Disable DTMF command listening
+--no-ptt                  Disable PTT control (required on Windows)
+--audio-boost N           Set audio boost factor (default: 5.0)
+--threshold N             Set detection threshold (default: 500)
 ```
 
 ### Running as a Service
