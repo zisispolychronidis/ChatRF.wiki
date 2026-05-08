@@ -659,8 +659,6 @@ Want to share your module with the community?
 4. Upload to GitHub
 5. Feel free to share it in ChatRF Discussions!
 
-**See [Contributing Guidelines](Contributing) for more details.**
-
 ---
 
 **Ready to extend ChatRF?** Start with a simple feature and work your way up. The community is excited to see what you build!
