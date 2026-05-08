@@ -7,6 +7,7 @@ This guide will help you create custom modules for ChatRF. Modules allow you to 
 - [Getting Started](#-getting-started)
 - [Module Types](#-module-types)
 - [Creating a DTMF Module](#creating-a-dtmf-module)
+- [DTMF Context Takeover](#-dtmf-context-takeover)
 - [Creating a Periodic Module](#-creating-a-periodic-module)
 - [Creating a Background Service Module](#%EF%B8%8F-creating-a-background-service-module)
 - [Creating an Event Module](#-creating-an-event-module)
@@ -154,6 +155,7 @@ self.repeater.play_tone(frequency=800, duration=0.2)
 
 # Flags
 self.repeater.talking
+self.repeater.ai_mode_running
 
 # Text-to-speech
 self.repeater.speak_with_piper("Hello world")
@@ -170,6 +172,75 @@ self.config.WEATHER_API_KEY  # Any config value
 self.logger.info("Message")
 self.logger.error("Error message")
 ```
+
+And many other functions and variables from `repeater.py`.
+
+---
+
+## 🎛️ DTMF Context Takeover
+
+A DTMF module can temporarily **take exclusive ownership of DTMF input**, routing all subsequent tones directly to itself instead of the global command table. This enables multi-step interactions like digit-by-digit input, sub-menus, or confirmation prompts.
+
+### How It Works
+
+While a module holds context, **all tones**, including system commands like `*` and `#`, bypass normal routing and are delivered to the owner's `on_dtmf_context_input()` method. Normal routing resumes when the module calls `release_dtmf_context()`.
+
+### API
+
+```python
+self.acquire_dtmf_context()   # Take exclusive ownership; returns True if successful
+self.release_dtmf_context()   # Return to normal command routing
+self.has_dtmf_context()       # True if this module currently owns DTMF input
+```
+
+Override `on_dtmf_context_input(digit)` to receive tones while context is held.
+
+### Example: Digit-by-Digit Frequency Input
+
+```python
+from modules.base import DTMFModule
+
+class FrequencyInputModule(DTMFModule):
+    """
+    Collects a frequency digit-by-digit when DTMF 9 is pressed.
+    Press # to confirm, * to cancel.
+    """
+    name = "Frequency Input"
+    version = "1.0.0"
+    description = "Enter a repeater frequency"
+    dtmf_command = '9'
+
+    def handle_command(self):
+        flag_name = self.repeater.module_manager._create_flag_name(self.name)
+        self.repeater.module_manager.set_flag(flag_name)
+
+    def execute(self):
+        self._digits = []
+        self.repeater.speak_with_piper("Enter frequency digits, then press pound")
+        if not self.acquire_dtmf_context():
+            self.repeater.speak_with_piper("System busy, try again")
+
+    def on_dtmf_context_input(self, digit):
+        if digit == '#':
+            # Confirm - process and release
+            freq = ''.join(self._digits)
+            self.release_dtmf_context()
+            self.repeater.speak_with_piper(f"Frequency set to {freq}")
+        elif digit == '*':
+            # Cancel
+            self.release_dtmf_context()
+            self.repeater.speak_with_piper("Cancelled")
+        else:
+            self._digits.append(digit)
+            self.repeater.play_tone(800, 0.1)  # Acknowledge each digit
+```
+
+### ⚠️ Important Rules
+
+- **Always release context** - if your module raises an exception mid-interaction, context remains held. Use `try/finally` around risky code.
+- **Only one owner at a time** - `acquire_dtmf_context()` returns `False` if another module already holds it. Handle this gracefully (e.g. speak an error).
+- **`*` and `#` are captured too** - while you hold context, the user cannot open the menu or trigger AI mode. Keep interactions short and always provide a cancel path (conventionally `*`).
+- **No rate limiting applies** - digits received during context are not counted against the command quota.
 
 ---
 
@@ -541,7 +612,7 @@ def initialize(self):
 
 ### Sharing Data Between Modules
 
-Use the repeater instance:
+Modules can access data shared by other modules or even the core repeater script. Use the repeater instance:
 
 ```python
 # Module A - stores data
@@ -553,6 +624,8 @@ def execute(self):
     if hasattr(self.repeater, 'shared_data'):
         value = self.repeater.shared_data.get("value")
 ```
+
+A built-in one is `last_dtmf`, which contains the last received DTMF command.
 
 ---
 
