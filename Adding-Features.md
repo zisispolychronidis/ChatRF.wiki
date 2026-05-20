@@ -150,7 +150,7 @@ Inside your module, you have access to:
 
 ```python
 # Audio playback
-self.repeater.play_audio("path/to/file.wav")
+self.repeater.play_audio("path/to/file.wav", max_duration=10)
 self.repeater.play_tone(frequency=800, duration=0.2)
 
 # Flags
@@ -159,6 +159,9 @@ self.repeater.ai_mode_running
 
 # Text-to-speech
 self.repeater.speak_with_piper("Hello world")
+
+# Speech-to-text
+self.repeater.transcribe_audio_whisper("path/to/file.wav")
 
 # Morse code
 self.repeater.play_text_morse("SV2TMT")
@@ -241,6 +244,8 @@ class FrequencyInputModule(DTMFModule):
 - **Only one owner at a time** - `acquire_dtmf_context()` returns `False` if another module already holds it. Handle this gracefully (e.g. speak an error).
 - **`*` and `#` are captured too** - while you hold context, the user cannot open the menu or trigger AI mode. Keep interactions short and always provide a cancel path (conventionally `*`).
 - **No rate limiting applies** - digits received during context are not counted against the command quota.
+- **Wait for the user to stop talking** - try not to transmit on top of the user's transmission, otherwise the user won't hear it.
+- **`self.repeater.talking` is reliable in `on_dtmf_context_input()` but not in `execute()`** - `on_dtmf_context_input()` runs on the DTMF listener thread, where the flag accurately reflects live audio state. However, `execute()` is called by the main loop *before* `self.talking` is set to `False`, meaning it will still be `True` even though the user has stopped transmitting and silence has been confirmed. Never spin-wait on `self.repeater.talking` inside `execute()`, it will hang. If you need to speak in `execute()`, just call `speak_with_piper()` directly or use the `on_transmission_end()` event; by the time `execute()` runs, silence is already guaranteed by the main loop.
 
 ---
 
