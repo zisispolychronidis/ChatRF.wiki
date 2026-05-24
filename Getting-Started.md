@@ -49,7 +49,7 @@ python3 --version
 
 ```bash
 # Audio libraries
-sudo apt install portaudio19-dev python3-pyaudio pipewire pulseaudio
+sudo apt install python3.13-dev portaudio19-dev python3-pyaudio pipewire pulseaudio
 
 # System utilities
 sudo apt install git ffmpeg
@@ -98,8 +98,6 @@ pip install -r requirements.txt
 If you encounter a missing package error about `pyaudioop`, do `pip install audioop-lts`.
 
 **Note:** Pyaudio is known to often output errors when trying to install. Unfortunately, that is outside of my control and the troubleshooting will have to be done by the user, as solutions vary.
-
-On Linux, if you installed `python3-pyaudio` with apt (as shown above), you can remove `pyaudio` from the requirements.txt file.
 
 ### Step 6: Download AI Models
 
