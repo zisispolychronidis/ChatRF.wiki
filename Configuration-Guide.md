@@ -117,14 +117,14 @@ output_device = -1
 - **Description:** Output audio gain control (from 0 to 5)
 
 #### `input_device`
-- **Type:** Integer
+- **Type:** String
 - **Default:** `-1` (default audio device)
-- **Description:** Input Audio Device ID
+- **Description:** Input Audio Device index or (partial) name
 
 #### `output_device`
-- **Type:** Integer
+- **Type:** String
 - **Default:** `-1` (default audio device)
-- **Description:** Output Audio Device ID
+- **Description:** Output Audio Device index or (partial) name
 
 ---
 
