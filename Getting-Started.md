@@ -229,6 +229,62 @@ python -c "import pyaudio; p=pyaudio.PyAudio(); [print(p.get_device_info_by_inde
 3: Speakers (USB Audio Device)
 ```
 
+#### Using PulseAudio (Linux / Older Raspberry Pi)
+
+On Linux - especially older Raspberry Pi models running Raspbian/Raspberry Pi OS Lite - PyAudio may fail to open audio devices by index, or the device list may look different every reboot. In these cases, routing audio through **PulseAudio** is the most reliable solution.
+
+**Install PulseAudio:**
+
+```bash
+sudo apt install pulseaudio pulseaudio-utils
+pulseaudio --start
+```
+
+To make it start automatically on boot:
+
+```bash
+systemctl --user enable pulseaudio
+systemctl --user start pulseaudio
+```
+
+> **Note:** On Pi OS Lite (no desktop), you may need to add your user to the `audio` group:
+> ```bash
+> sudo usermod -aG audio $USER
+> # Then log out and back in
+> ```
+
+**Configure ChatRF to use PulseAudio:**
+
+Once PulseAudio is running, set both device entries to `pulse` in `config/settings/config.ini`:
+
+```ini
+[Audio]
+input_device = pulse
+output_device = pulse
+```
+
+ChatRF's device resolver will find the PulseAudio sink/source automatically by name. This works for both `config.ini` and the `aimode_config.ini`.
+
+**Verify PulseAudio is seeing your audio hardware:**
+
+```bash
+# List sources (inputs)
+pactl list short sources
+
+# List sinks (outputs)
+pactl list short sinks
+```
+
+You can also use `pavucontrol` (PulseAudio Volume Control) if you have a desktop environment, to verify routing and levels visually.
+
+**Troubleshooting PulseAudio:**
+
+* If `pulseaudio --start` says it's already running, that's fine.
+* If audio is choppy or delayed, try: `pulseaudio --kill && pulseaudio --start`
+* On very old Pis (Pi 2 / Pi Zero), PulseAudio can be CPU-heavy. If this is a concern, try using the device index directly instead (run the list command above to find it).
+
+---
+
 #### Finding the Right Threshold
 
 The `threshold` setting determines when the repeater considers audio as "signal" vs "silence":
@@ -518,9 +574,16 @@ Options:
 6. Arguments: `C:\\path\\to\\chatrf\\repeater.py --no-ptt`
 7. Conditions: Uncheck "Start only if on AC power"
 
-#### 🐧 Linux/RPi - systemd Service
+#### 🐧 Linux/RPi - systemd User Service
 
-Create `/etc/systemd/system/chatrf.service`:
+A **user service** (rather than a system service) is required so that ChatRF can access PulseAudio, which runs per-user session.
+
+Create the service file at `~/.config/systemd/user/chatrf.service`:
+
+```bash
+mkdir -p ~/.config/systemd/user
+nano ~/.config/systemd/user/chatrf.service
+```
 
 ```ini
 [Unit]
@@ -529,26 +592,31 @@ After=network.target
 
 [Service]
 Type=simple
-User=pi
 WorkingDirectory=/home/pi/chatrf
 ExecStart=/home/pi/chatrf/venv/bin/python repeater.py
 Restart=always
 RestartSec=10
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=default.target
 ```
 
 Enable and start:
 
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable chatrf
-sudo systemctl start chatrf
-sudo systemctl status chatrf
+systemctl --user daemon-reload
+systemctl --user enable chatrf
+systemctl --user start chatrf
+systemctl --user status chatrf
 
 # View logs
-sudo journalctl -u chatrf -f
+journalctl --user -u chatrf -f
+```
+
+To keep the service running after you log out (important for a headless Pi):
+
+```bash
+sudo loginctl enable-linger $USER
 ```
 
 ---
@@ -612,6 +680,7 @@ When ready for your first QSO:
 * Check device IDs with `python -c "import pyaudio..."`
 * Verify audio cables and levels
 * Try different `threshold` values
+* On Linux/Pi: try setting `input_device = pulse` and `output_device = pulse` in config (see [PulseAudio section](#using-pulseaudio-linux--older-raspberry-pi) above)
 
 **AI mode times out?**
 
