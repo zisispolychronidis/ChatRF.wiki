@@ -174,6 +174,12 @@ self.config.WEATHER_API_KEY  # Any config value
 # Logging
 self.logger.info("Message")
 self.logger.error("Error message")
+
+# Audio Devices
+from repeater import resolve_device_index
+
+p = pyaudio.PyAudio()
+device_index = resolve_device_index(p, "USB Audio", kind="input") # Accepts either name or index
 ```
 
 And many other functions and variables from `repeater.py`.
