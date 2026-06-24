@@ -636,7 +636,7 @@ def execute(self):
         value = self.repeater.shared_data.get("value")
 ```
 
-A built-in one is `last_dtmf`, which contains the last received DTMF command.
+A built-in attribute is `last_dtmf`, which contains the last received DTMF command, and `audio_buffer` which shares audio chunks while the user is talking.
 
 ---
 
