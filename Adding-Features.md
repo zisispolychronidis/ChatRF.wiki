@@ -246,6 +246,7 @@ class FrequencyInputModule(DTMFModule):
 
 ### ⚠️ Important Rules
 
+- **Use wisely** - if your module doesn't require DTMF takeover, don't use it.
 - **Always release context** - if your module raises an exception mid-interaction, context remains held. Use `try/finally` around risky code.
 - **Only one owner at a time** - `acquire_dtmf_context()` returns `False` if another module already holds it. Handle this gracefully (e.g. speak an error).
 - **`*` and `#` are captured too** - while you hold context, the user cannot open the menu or trigger AI mode. Keep interactions short and always provide a cancel path (conventionally `*`).
