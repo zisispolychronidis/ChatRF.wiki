@@ -144,46 +144,6 @@ class WeatherModule(DTMFModule):
 - **`execute()`**: Does the actual work after transmission ends
 - **`can_execute()`**: Optional conditions to prevent execution
 
-### Accessing Repeater Functions
-
-Inside your module, you have access to:
-
-```python
-# Audio playback
-self.repeater.play_audio("path/to/file.wav", max_duration=10)
-self.repeater.play_tone(frequency=800, duration=0.2)
-
-# Flags
-self.repeater.talking
-self.repeater.ai_mode_running
-
-# Text-to-speech
-self.repeater.speak_with_piper("Hello world")
-
-# Speech-to-text
-self.repeater.transcribe_audio_whisper("path/to/file.wav")
-
-# Morse code
-self.repeater.play_text_morse("SV2TMT")
-
-# Configuration
-self.config.CALLSIGN
-self.config.RATE
-self.config.WEATHER_API_KEY  # Any config value
-
-# Logging
-self.logger.info("Message")
-self.logger.error("Error message")
-
-# Audio Devices
-from repeater import resolve_device_index
-
-p = pyaudio.PyAudio()
-device_index = resolve_device_index(p, "USB Audio", kind="input") # Accepts either name or index
-```
-
-And many other functions and variables from `repeater.py`.
-
 ---
 
 ## 🎛️ DTMF Context Takeover
@@ -251,8 +211,8 @@ class FrequencyInputModule(DTMFModule):
 - **Only one owner at a time** - `acquire_dtmf_context()` returns `False` if another module already holds it. Handle this gracefully (e.g. speak an error).
 - **`*` and `#` are captured too** - while you hold context, the user cannot open the menu or trigger AI mode. Keep interactions short and always provide a cancel path (conventionally `*`).
 - **No rate limiting applies** - digits received during context are not counted against the command quota.
-- **Wait for the user to stop talking** - try not to transmit on top of the user's transmission, otherwise the user won't hear it.
-- **`self.repeater.talking` is reliable in `on_dtmf_context_input()` but not in `execute()`** - `on_dtmf_context_input()` runs on the DTMF listener thread, where the flag accurately reflects live audio state. However, `execute()` is called by the main loop *before* `self.talking` is set to `False`, meaning it will still be `True` even though the user has stopped transmitting and silence has been confirmed. Never spin-wait on `self.repeater.talking` inside `execute()`, it will hang. If you need to speak in `execute()`, just call `speak_with_piper()` directly or use the `on_transmission_end()` event; by the time `execute()` runs, silence is already guaranteed by the main loop.
+- **Wait for the user to stop talking** - try not to transmit on top of the user's transmission, otherwise the user won't hear it. See next tip for this:
+- **`self.repeater.talking` is reliable in `on_dtmf_context_input()` but not in `execute()`**, so never spin-wait on `self.repeater.talking` inside `execute()`, it will hang. If you need to speak in `execute()`, just call `speak_with_piper()` directly or use the `on_transmission_end()` event; by the time `execute()` runs, silence is already guaranteed by the main loop.
 
 ---
 
@@ -367,6 +327,70 @@ class TransmissionLoggerModule(EventModule):
 - `on_transmission_start()` - When someone starts talking
 - `on_transmission_end()` - When transmission ends (before roger beep)
 - `on_silence()` - When the repeater becomes completely silent
+
+---
+
+## Combining Module Types
+
+A module isn't limited to a single base class. Multiple inheritance is supported, so you can combine e.g. `DTMFModule` with `EventModule` to get both a DTMF trigger and transmission-start/end events in one module:
+
+```python
+from modules.base import DTMFModule, EventModule
+
+class MyCombinedModule(DTMFModule, EventModule):
+    dtmf_command = '9'
+    # implement handle_command()/execute() from DTMFModule
+    # and on_transmission_start()/on_transmission_end() from EventModule
+```
+
+---
+
+### Accessing Repeater Functions
+
+Inside your module, you have access to:
+
+```python
+# Audio playback
+self.repeater.play_audio("path/to/file.wav", max_duration=10)
+self.repeater.play_tone(frequency=800, duration=0.2)
+
+# Flags
+self.repeater.talking
+self.repeater.ai_mode_running
+
+# Text-to-speech
+self.repeater.speak_with_piper("Hello world")
+
+# Speech-to-text
+self.repeater.transcribe_audio_whisper("path/to/file.wav")
+
+# Morse code
+self.repeater.play_text_morse("SV2TMT")
+
+# Configuration
+self.config.CALLSIGN
+self.config.RATE
+self.config.WEATHER_API_KEY  # Any config value
+
+# Logging
+self.logger.info("Message")
+self.logger.error("Error message")
+
+# Audio Devices (rarely required)
+from repeater import resolve_device_index
+
+p = pyaudio.PyAudio()
+device_index = resolve_device_index(p, "USB Audio", kind="input") # Accepts either name or index
+
+# Lists of installed modules
+self.repeater.module_manager.dtmf_modules
+self.repeater.module_manager.periodic_modules
+self.repeater.module_manager.service_modules
+self.repeater.module_manager.event_modules
+
+```
+
+And many other functions and variables from `repeater.py`.
 
 ---
 
@@ -637,7 +661,7 @@ def execute(self):
         value = self.repeater.shared_data.get("value")
 ```
 
-A built-in attribute is `last_dtmf`, which contains the last received DTMF command, and `audio_buffer` which shares audio chunks while the user is talking.
+A built-in attribute is `last_dtmf`, which contains the last received DTMF command, and `audio_buffer` which shares raw PCM audio chunks while the user is talking.
 
 ---
 
