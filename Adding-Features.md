@@ -330,21 +330,6 @@ class TransmissionLoggerModule(EventModule):
 
 ---
 
-## Combining Module Types
-
-A module isn't limited to a single base class. Multiple inheritance is supported, so you can combine e.g. `DTMFModule` with `EventModule` to get both a DTMF trigger and transmission-start/end events in one module:
-
-```python
-from modules.base import DTMFModule, EventModule
-
-class MyCombinedModule(DTMFModule, EventModule):
-    dtmf_command = '9'
-    # implement handle_command()/execute() from DTMFModule
-    # and on_transmission_start()/on_transmission_end() from EventModule
-```
-
----
-
 ### Accessing Repeater Functions
 
 Inside your module, you have access to:
