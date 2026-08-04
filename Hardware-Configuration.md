@@ -31,8 +31,8 @@ This is the original and most robust ChatRF setup.
 * USB sound card
 * Audio cables:
 
-  * 1 2.5mm to 3.5mm audio cable
-  * 1 standard 3.5mm audio cable
+  * A 2.5mm to 3.5mm audio cable
+  * A standard 3.5mm audio cable
 
 ### How It Works
 
@@ -58,7 +58,7 @@ ChatRF also supports a simplified setup using a single radio.
 * Raspberry Pi
 * 1 radio (shared RX/TX)
 * USB sound card
-* Audio cable
+* Audio cables (same as above)
 
 ### Launch Argument
 
@@ -85,7 +85,7 @@ python repeater.py --no-audio-repeat
 * Best suited for:
 
   * Personal stations
-  * Integrating with pre-existing repeaters
+  * Integrating with pre-existing repeaters (like Echolink)
   * Testing environments
 
 ---
@@ -120,6 +120,7 @@ VOX is an alternative when GPIO control is not available.
 #### Requirements
 
 * Radio with VOX support
+* Audio cables (same as above)
 * **Audio ground loop isolator (important!)**
 
 #### Why the Isolator Matters
@@ -127,8 +128,7 @@ VOX is an alternative when GPIO control is not available.
 Without isolation:
 
 * PTT will always trigger unintentionally due to shared ground between TX and RX
-* Ground loops can introduce noise
-* VOX may trigger unintentionally
+* Ground loops can introduce noise and make VOX trigger unintentionally
 
 #### How It Works
 
