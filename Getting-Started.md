@@ -6,11 +6,11 @@ This guide will walk you through the complete setup process, from installation t
 
 Before you begin, make sure you have:
 
-* ✅ A valid amateur radio license (required for transmission)
-* ✅ A computer running Windows 10+ or Linux (Raspberry Pi recommended)
-* ✅ Audio interface (USB sound card or built-in audio)
-* ✅ Basic knowledge of Python and command line
-* ✅ Internet connection (for downloading models and dependencies)
+* A valid amateur radio license (required for transmission)
+* A computer running Windows 10+ or Linux (Raspberry Pi recommended)
+* Audio interface (USB sound card or built-in audio)
+* Basic knowledge of Python and command line
+* Internet connection (for downloading models and dependencies)
 
 ---
 
