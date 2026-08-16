@@ -379,33 +379,113 @@ And many other functions and variables from `repeater.py`.
 
 ---
 
-## 🤖 Custom AI Commands
+## 🤖 AI Tools
 
-Add special commands that the AI recognizes.
+AI Mode's LLM can call out to **AI Tools**, small, drag-and-drop Python files that let the model look up live information or trigger an action instead of only answering from what it already knows. They live in `modules/ai_tools/` and are auto-discovered on startup, the same way regular modules are auto-discovered from `modules/`.
 
-### In `aimode.py`, `handle_special_commands()`:
+**Important:** `aimode.py` runs as its own process and does **not** share `self.repeater` or `module_manager` with the main repeater process. An `AITool` only gets a reference to the `HamRadioAI` instance (`self.ai`), not the repeater. If a tool needs repeater-side data it needs to read shared state written to a file or over an internal API. Tools that only need local data don't need any of this and can just work.
+
+### Basic AI Tool
 
 ```python
-def handle_special_commands(self, text):
-    text_lower = text.lower().strip()
-    
-    # Existing commands (clear context, etc.)
-    # ...
-    
-    # System status command
-    if "κατάσταση συστήματος" in text_lower or "system status" in text_lower:
-        import psutil
-        
-        cpu = psutil.cpu_percent(interval=1)
-        ram = psutil.virtual_memory().percent
-        disk = psutil.disk_usage('/').percent
-        
-        return (f"Χρήση επεξεργαστή: {cpu}%, "
-                f"μνήμη: {ram}%, "
-                f"δίσκος: {disk}%.")
-    
-    return None  # No special command matched
+from modules.ai_tools.base import AITool
+
+class MyTool(AITool):
+    name = "my_tool"                       # snake_case, sent to the LLM as the function name
+    description = (
+        "Clear, specific description of what this does and when to use it. "
+        "This is the only thing the LLM sees to decide whether to call it, "
+        "vague descriptions can cause a small model to call the wrong tool."
+    )
+    parameters = {
+        "type": "object",
+        "properties": {
+            "example_arg": {
+                "type": "string",
+                "description": "What this argument means"
+            }
+        },
+        "required": []                     # [] if example_arg is optional
+    }
+    enabled = True
+    mutates_state = False                  # True if this tool acts/transmits/spends quota
+    timeout_seconds = 8.0                  # hard cap, a hung tool must not hang AI mode
+
+    def initialize(self):
+        """Called once on load. Check dependencies here."""
+        try:
+            import requests
+        except ImportError:
+            self.logger.warning("requests not installed - disabling tool")
+            self.enabled = False
+
+    def execute(self, example_arg: str = "", **kwargs):
+        """
+        Called when the LLM decides to use this tool.
+        Return a short, spoken-friendly string. This
+        is fed straight back to the LLM and often gets
+        read aloud over RF.
+        """
+        return f"Result for {example_arg}"
+
+    def cleanup(self):
+        """Called on shutdown."""
+        pass
 ```
+
+Save the file as `modules/ai_tools/yourname.py` and restart AI mode - the loader picks it up automatically and adds it to the schema list sent to Ollama.
+
+### Reading Data from Another Module
+
+Since AI tools run in a separate process from the repeater, a tool that needs another custom module's live state should read it from a small JSON file that module writes periodically, rather than calling into it directly:
+
+```python
+# In the source module, write state periodically:
+import json
+
+def _write_shared_state(self):
+    with open("shared_state/satellite.json", "w") as f:
+        json.dump({
+            "name": self.current_satellite,
+            "status": "overhead" if self.is_overhead else "upcoming",
+            "elevation_deg": self.elevation,
+            "next_aos_minutes": self.minutes_to_aos,
+        }, f)
+```
+
+```python
+# In the AI tool, read it back:
+from modules.ai_tools.base import AITool
+import json
+
+class SatelliteLookupTool(AITool):
+    name = "satellite_lookup"
+    description = "Look up which satellite is currently overhead or its next pass."
+    parameters = {"type": "object", "properties": {}}
+    timeout_seconds = 5.0
+
+    def execute(self, **kwargs):
+        try:
+            with open("shared_state/satellite.json") as f:
+                data = json.load(f)
+        except (FileNotFoundError, json.JSONDecodeError):
+            return "No satellite data is available right now."
+
+        if data["status"] == "overhead":
+            return f"{data['name']} is overhead at {data['elevation_deg']} degrees elevation."
+        return f"{data['name']}'s next pass begins in about {data['next_aos_minutes']} minutes."
+```
+
+Keep the write interval short enough that the data doesn't feel stale, and always handle a missing/partial file gracefully.
+
+### Best Practices
+
+1. **Terse, specific descriptions** - the LLM only sees `name`, `description`, and `parameters`, a vague description gets the wrong tool called (or none at all).
+2. **Keep the toolset small** - the more tools you expose, the more chances a small local model has to guess wrong. Only load what's actually useful.
+3. **Read-only by default** - set `mutates_state = True` only for tools that actually act (transmit, change config, spend an API quota), so it's obvious from the logs which tools can do more than inform.
+4. **Never trust execute() to return fast** - `timeout_seconds` is enforced by the loader, but keep it tight anyway, a slow tool is dead air on a live channel.
+5. **Fail gracefully** - return a short spoken sentence on error ("I can't reach the satellite tracker right now") rather than raising; a raised exception still gets caught, but a clean string result gives the LLM something better to build a sentence around.
+6. **Return spoken-friendly text** - no markdown, numbers spelled out where natural, short.
 
 ---
 
