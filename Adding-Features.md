@@ -478,15 +478,6 @@ class SatelliteLookupTool(AITool):
 
 Keep the write interval short enough that the data doesn't feel stale, and always handle a missing/partial file gracefully.
 
-### Best Practices
-
-1. **Terse, specific descriptions** - the LLM only sees `name`, `description`, and `parameters`, a vague description gets the wrong tool called (or none at all).
-2. **Keep the toolset small** - the more tools you expose, the more chances a small local model has to guess wrong. Only load what's actually useful.
-3. **Read-only by default** - set `mutates_state = True` only for tools that actually act (transmit, change config, spend an API quota), so it's obvious from the logs which tools can do more than inform.
-4. **Never trust execute() to return fast** - `timeout_seconds` is enforced by the loader, but keep it tight anyway, a slow tool is dead air on a live channel.
-5. **Fail gracefully** - return a short spoken sentence on error ("I can't reach the satellite tracker right now") rather than raising; a raised exception still gets caught, but a clean string result gives the LLM something better to build a sentence around.
-6. **Return spoken-friendly text** - no markdown, numbers spelled out where natural, short.
-
 ---
 
 ## 😃 Best Practices
@@ -557,6 +548,15 @@ def cleanup(self):
     if self.file_handle:
         self.file_handle.close()
 ```
+
+### For AI Tools:
+
+1. **Terse, specific descriptions** - the LLM only sees `name`, `description`, and `parameters`, a vague description gets the wrong tool called (or none at all).
+2. **Keep the toolset small** - the more tools you expose, the more chances a small local model has to guess wrong. Only load what's actually useful.
+3. **Read-only by default** - set `mutates_state = True` only for tools that actually act (transmit, change config, spend an API quota), so it's obvious from the logs which tools can do more than inform.
+4. **Never trust execute() to return fast** - `timeout_seconds` is enforced by the loader, but keep it tight anyway, a slow tool is dead air on a live channel.
+5. **Fail gracefully** - return a short spoken sentence on error ("I can't reach the satellite tracker right now") rather than raising; a raised exception still gets caught, but a clean string result gives the LLM something better to build a sentence around.
+6. **Return spoken-friendly text** - no markdown, numbers spelled out where natural, short.
 
 ---
 
