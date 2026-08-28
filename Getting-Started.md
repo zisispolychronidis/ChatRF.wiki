@@ -122,9 +122,11 @@ Available Whisper models:
 **🪟 Windows:**
 
 ```bash
-# Download installer from https://ollama.ai
-# Run installer, then:
-ollama pull gemma3 # Or any model you want
+# Install Ollama
+irm https://ollama.com/install.ps1 | iex
+
+# Pull a model (choose based on your RAM)
+ollama pull gemma4:12b # Or any model you want
 ```
 
 **🐧 Linux / Raspberry Pi:**
@@ -136,6 +138,8 @@ curl -fsSL https://ollama.ai/install.sh | sh
 # Pull a model (choose based on your RAM)
 ollama pull gemma3n # Or any model you want
 ```
+
+You can find all the available models on the [Ollama Library](https://ollama.com/library).
 
 #### Piper Voice (Text-to-Speech)
 
