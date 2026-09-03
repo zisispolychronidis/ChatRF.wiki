@@ -383,7 +383,7 @@ And many other functions and variables from `repeater.py`.
 
 AI Mode's LLM can call out to **AI Tools**, small, drag-and-drop Python files that let the model look up live information or trigger an action instead of only answering from what it already knows. They live in `modules/ai_tools/` and are auto-discovered on startup, the same way regular modules are auto-discovered from `modules/`.
 
-**Important:** `aimode.py` runs as its own process and does **not** share `self.repeater` or `module_manager` with the main repeater process. An `AITool` only gets a reference to the `HamRadioAI` instance (`self.ai`), not the repeater. If a tool needs repeater-side data it needs to read shared state written to a file or over an internal API. Tools that only need local data don't need any of this and can just work.
+**Important:** `aimode.py` runs as its own process and does **not** share `self.repeater` or `module_manager` with the main repeater process. An `AITool` only gets a reference to the `HamRadioAI` instance (`self.ai`), not the repeater. If a tool needs repeater-side data it needs to read shared state written to a file or over an internal API. Tools that only need local data don't need any of this and can just work. AI tools have access to `config/settings/aimode_config.ini`.
 
 ### Basic AI Tool
 
