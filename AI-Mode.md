@@ -154,16 +154,7 @@ Choose based on your hardware capabilities:
 
 ### Ollama Model Selection
 
-Choose based on your RAM:
-
-| Model | RAM | Speed | Quality | Best For |
-|-------|-----|-------|---------|----------|
-| `gemma3n` | 3GB | ⚡⚡ | ⭐⭐ | Small size, fast responses |
-| `gemma3` | 4GB | ⚡ | ⭐⭐⭐ | Balanced performance |
-| `qwen2.5` | 5GB | 🐌 | ⭐⭐⭐⭐⭐ | Best quality |
-| `llama3.1` | 6GB | 🐌 | ⭐⭐⭐⭐⭐ | Advanced conversations |
-
-Or any other model that Ollama can run!
+Choose a model based on your RAM. You can find a list of all available models [here](https://ollama.com/search).
 
 **Install models:**
 ```bash
@@ -190,7 +181,7 @@ temperature = 0.7    # More creative and varied
 temperature = 1.0    # Very creative, less predictable
 ```
 
-**For ham radio use, keep it low (0.2-0.4)** to ensure accurate technical information.
+**For ham radio use, keep it low (0.2-0.4)** for more accurate technical information.
 
 ---
 
@@ -248,7 +239,7 @@ since time is valuable during contests.
 - Set the tone (formal, casual, technical, etc.)
 
 ❌ **Don't:**
-- Make prompts too long (keep under 200 words)
+- Make prompts too long (keep under 500 words)
 - Include contradictory instructions
 - Expect perfect adherence to every detail
 - Forget that responses cost processing time
@@ -367,11 +358,27 @@ def _generate_melody(self, sample_rate=44100):
 
 **Ideas for custom melodies:**
 - Ascending/descending scales
-- Chords instead of single notes
 - Rhythmic patterns
 - Silent (all zeros) if you prefer no sound
 
 ---
+
+## 🤖 AI Tools
+
+AI Mode's LLM can call out to AI Tools, small, drag-and-drop Python files that let the model go beyond its own knowledge and pull in live information or trigger an action, instead of only answering from what it already knows.
+
+### How they get called
+
+1. On startup, `AIToolManager` scans `modules/ai_tools/` and loads every `AITool` it finds.
+2. Each tool describes itself with a `name`, a `description`, and a `parameters` schema.
+3. When AI Mode talks to Ollama, that list of tool descriptions is sent along with the conversation.
+4. The LLM reads the descriptions and decides on its own whether answering the user requires calling a tool.
+5. If it decides to call one, ChatRF runs that tool's `execute()` (with a timeout, so it doesn't hang) and feeds the result back to the LLM as text.
+6. The LLM then uses that result to form its actual spoken reply.
+
+The LLM never sees the tool's code, only what it's told the tool does and when to use it.
+
+AI Tools only work with models that support tool use. By default, there are no custom tools installed, but feel free to [make your own](https://github.com/zisispolychronidis/ChatRF/wiki/Adding-Features#-ai-tools) or download ones made by the community! I would love to see your ideas!
 
 ## 🔧 Troubleshooting AI Mode
 
