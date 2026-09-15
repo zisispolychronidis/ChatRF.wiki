@@ -123,8 +123,3 @@ ChatRF is designed for licensed amateur radio operators. Users are responsible f
 **Ready to get started?** Head over to the **[Getting Started Guide](Getting-Started)** and build your own AI-enhanced repeater!
 
 **Have questions?** Check the [FAQ](FAQ) or open a discussion on GitHub.
-
----
-
-*Last updated: 18/1/2026*
-*ChatRF Version: v3*
