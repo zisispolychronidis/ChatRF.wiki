@@ -256,16 +256,18 @@ Text-to-speech voice model settings.
 
 ```ini
 [Piper]
-model_path = models/el_GR-rapunzelina-low.onnx
+model_path = models/el_GR-joy-medium.onnx
 temp_audio = audio/temp/piper_temp.wav
 ```
 
 #### `model_path`
 - **Type:** String (file path)
-- **Default:** `models/el_GR-rapunzelina-low.onnx`
+- **Default:** `models/el_GR-joy-medium.onnx`
 - **Description:** Path to Piper TTS voice model
 - **Greek voices:**
-  - `el_GR-rapunzelina-low.onnx` - Low quality, fast
+  - `el_GR-rapunzelina-low.onnx` - Low quality, fast, outdated
+  - `el_GR-rapunzelina-medium.onnx` - Medium quality, outdated
+  - `el_GR-joy-medium.onnx` - Higher quality, fast, most coherent
 - **English voices:**
   - `en_US-lessac-medium.onnx` - Male, clear
   - `en_US-amy-low.onnx` - Female, fast
