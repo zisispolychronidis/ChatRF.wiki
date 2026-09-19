@@ -148,12 +148,12 @@ You can find all the available models on the [Ollama Library](https://ollama.com
 pip install piper-tts
 
 # Download the voice model
-python -m piper.download_voices el_GR-rapunzelina-medium
+python -m piper.download_voices el_GR-joy-medium
 
 # Create models directory and move files
 mkdir -p models
-mv el_GR-rapunzelina-medium.onnx models/
-mv el_GR-rapunzelina-medium.onnx.json models/
+mv el_GR-joy-medium.onnx models/
+mv el_GR-joy-medium.onnx.json models/
 ```
 
 **Other language options:**
@@ -176,7 +176,7 @@ mkdir -p flags models
 
 ### Step 8: Configure Your Station
 
-The first time you run the repeater, it will create default configuration files. You can also create them manually. See the [Configuration Guide](Configuration-Guide) for updated details and instructions!
+The first time you run the repeater, it will create default configuration files. You can also create them manually. See the [Configuration Guide](Configuration-Guide) for details and instructions!
 
 ### Step 9: Set Up API Keys (Optional but Recommended)
 
@@ -318,7 +318,7 @@ Create a helper script `generate_audio.py`:
 from piper import PiperVoice
 import wave
 
-voice = PiperVoice.load("models/el_GR-rapunzelina-low.onnx")
+voice = PiperVoice.load("models/el_GR-joy-medium.onnx")
 
 prompts = {
     "audio/system/ai_mode.wav": "Λειτουργία τεχνητής νοημοσύνης ενεργοποιήθηκε.",
