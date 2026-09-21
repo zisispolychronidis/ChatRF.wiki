@@ -96,7 +96,7 @@ User Speech → Whisper (STT) → Ollama (LLM) → Piper (TTS) → Audio Output
 3. **Text-to-Speech (Piper)**
    - Converts AI responses to natural speech
    - Neural voice synthesis
-   - Greek voice by default (el_GR-rapunzelina-low)
+   - Greek voice by default (el_GR-joy-medium)
    - Other languages available
 
 4. **Conversation Context**
@@ -116,11 +116,11 @@ User Speech → Whisper (STT) → Ollama (LLM) → Piper (TTS) → Audio Output
 channels = 1
 rate = 44100
 chunk = 1024
-threshold = 500          # Microphone sensitivity
+threshold = 500               # Microphone sensitivity
 
 [AI]
 whisper_model_size = small    # tiny/base/small/medium/large
-ollama_model = gemma3      # Which LLM to use
+ollama_model = gemma3         # Which LLM to use
 temperature = 0.2             # Response creativity (0.0-1.0)
 
 [Timing]
@@ -136,9 +136,11 @@ enabled = true                    # Play melody while processing
 volume = 0.6                      # Thinking sound volume (0.0-1.0)
 
 [Piper]
-model_path = models/el_GR-rapunzelina-low.onnx
+model_path = models/el_GR-joy-medium.onnx
 temp_audio = audio/temp/piper_ai_temp.wav
 ```
+
+See (AI Mode Configuration)[https://github.com/zisispolychronidis/ChatRF/wiki/Configuration-Guide#-ai-mode-configuration-aimode_configini] for updated info.
 
 ### Whisper Model Selection
 
