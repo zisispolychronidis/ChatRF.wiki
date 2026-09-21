@@ -527,12 +527,24 @@ rate = 44100
 chunk = 1024
 threshold = 500
 min_talking = 0.2
+pre_roll_seconds = 0.25
+tail_seconds = 0.3
 output_volume = 1
 input_device = -1
 output_device = -1
 ```
 
-**Same as main config [Audio] section.** See above for details.
+#### `pre_roll_seconds`
+- **Type:** Float (seconds)
+- **Default:** `0.25`
+- **Description:** The duration of audio kept in a deque until speech is confirmed. When the speech threshold trips, they're prepended, so the first word is not cut off
+
+#### `tail_seconds`
+- **Type:** Float (seconds)
+- **Default:** `0.3`
+- **Description:** How much audio of silence after speech is kept
+
+**The rest is the same as the main config [Audio] section.** See above for details.
 
 **Note:** These settings can differ from main repeater if needed (e.g., different threshold for AI input).
 
