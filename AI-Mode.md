@@ -140,7 +140,7 @@ model_path = models/el_GR-joy-medium.onnx
 temp_audio = audio/temp/piper_ai_temp.wav
 ```
 
-See (AI Mode Configuration)[https://github.com/zisispolychronidis/ChatRF/wiki/Configuration-Guide#-ai-mode-configuration-aimode_configini] for updated info.
+See [AI Mode Configuration](https://github.com/zisispolychronidis/ChatRF/wiki/Configuration-Guide#-ai-mode-configuration-aimode_configini) for updated info.
 
 ### Whisper Model Selection
 
