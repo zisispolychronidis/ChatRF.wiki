@@ -30,6 +30,7 @@ threshold = 500
 min_talking = 0.2
 silence_time = 0.5
 audio_boost = 5.0
+audio_buffer_max_seconds = 300
 output_volume = 1.0
 input_device = -1
 output_device = -1
@@ -110,6 +111,11 @@ output_device = -1
   - `10.0` - Very loud (risk of distortion)
 - **Warning:** High values can cause clipping/distortion
 - **Tip:** Start at `5.0` and adjust based on your radio's output level
+
+#### `audio_buffer_max_seconds`
+- **Type:** Float (seconds)
+- **Default:** `300`
+- **Description:** Max duration of shared audio buffer (only affects custom modules)
 
 #### `output_volume`
 - **Type:** Float
