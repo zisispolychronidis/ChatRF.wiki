@@ -16,6 +16,19 @@ Both config files are **automatically created** with default values on first run
 
 ## 🎛️ Main Repeater Configuration (`config.ini`)
 
+### [General] Section
+
+General settings.
+
+```ini
+[General]
+language = el
+
+#### `language`
+- **Type:** String
+- **Default:** `el` (Greek language)
+- **Description:** Localization language
+
 ### [Audio] Section
 
 Controls audio input/output and signal detection.
