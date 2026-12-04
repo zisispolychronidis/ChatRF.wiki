@@ -379,7 +379,7 @@ And many other functions and variables from `repeater.py`.
 
 ---
 
-## Localization (Spoken Text)
+## 🌍Localization (Spoken Text)
 
 ChatRF speaks the language set in `config/settings/config.ini`:
 
