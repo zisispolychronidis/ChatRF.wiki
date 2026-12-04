@@ -23,6 +23,7 @@ General settings.
 ```ini
 [General]
 language = el
+```
 
 #### `language`
 - **Type:** String
