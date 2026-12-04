@@ -176,7 +176,16 @@ mkdir -p flags models
 
 ### Step 8: Configure Your Station
 
-The first time you run the repeater, it will create default configuration files. You can also create them manually. See the [Configuration Guide](Configuration-Guide) for details and instructions!
+The first time you run the repeater, it will create default configuration files. You can also create them manually.
+
+Once the configuration files are made, you can change ChatRF's language:
+
+```
+[General]
+language = el
+```
+
+See the [Configuration Guide](Configuration-Guide) for details and instructions!
 
 ### Step 9: Set Up API Keys (Optional but Recommended)
 
