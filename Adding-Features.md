@@ -379,6 +379,67 @@ And many other functions and variables from `repeater.py`.
 
 ---
 
+## Localization (Spoken Text)
+
+ChatRF speaks the language set in `config/settings/config.ini`:
+
+```ini
+[General]
+language = en        # el (default if missing), en, or any language added in locales/
+```
+
+For more information about localization, check out the [Languages Guide](https://github.com/zisispolychronidis/ChatRF/wiki/Languages).
+
+### Making a module translatable
+
+1. Put the module's strings under a key named after the module (snake_case). For a drop-in module that should not edit the core files, use **extra files**: `locales/en.mymodule.json` and `locales/el.mymodule.json`. Files named `<lang>.<name>.json` are merged on top of `<lang>.json` automatically. (Editing `en.json`/`el.json` directly also works.)
+
+```json
+{
+  "mymodule": {
+    "greeting": "Hello {name}",
+    "wait": { "one": "Wait {count} minute.", "other": "Wait {count} minutes." },
+    "error": "Sorry, something went wrong."
+  }
+}
+```
+
+2. Speak it with `self.t(key, **vars)`:
+
+```python
+self.repeater.speak_with_piper(self.t("mymodule.greeting", name="Zisis"))
+self.repeater.speak_with_piper(self.t("mymodule.wait", count=minutes))   # plural: "one" when count == 1, else "other"
+```
+
+3. Always ship the English text. A key missing from the active language falls back to English per key; a key missing from English too returns the optional `default=` argument, or the key itself (which would be spoken on air, so don't rely on it). `self.t()` never raises.
+
+### Rules for good locale text
+
+- **Whole sentences per key.** Don't build sentences from fragments in Python; word order differs between languages. Put `{placeholders}` in the sentence and let translators move them.
+- **Write what Piper should say**: "degrees Celsius", not "°C"; spell out symbols and abbreviations.
+- **Lookup tables go in the file too** (band names, status words). Read them with `i18n.table("mymodule.names")` (returns a dict, merged with English) and use `.get(raw_value, raw_value)` so unknown values pass through.
+- **Content from an external API is not translatable by you.** Pass the language to the API instead, e.g. `i18n.get_translator().openweather_language()`, and localize the sentence around it.
+- **Cached spoken text must record its language** (see the built-in weather module), otherwise a language change replays stale text.
+- **Language-specific data files**: `i18n.get_translator().localized_path("data/databases/facts.txt")` returns `facts.<lang>.txt` next to it if it exists, otherwise the original path.
+
+### Helpers in `i18n.py`
+
+```python
+import i18n
+tr = i18n.get_translator()
+
+i18n.t("mymodule.greeting", name="X")      # same as self.t(), usable outside module classes
+tr.spoken_clock(hour24, minute)            # "three fifteen" / "τρεις και 15"
+tr.spoken_date(year, month, day)
+tr.spoken_time_and_date(datetime.now())    # full "The time is ... Today is ..." announcement
+tr.phoneticize("SV2TMT")                   # callsign spelled with the language's phonetic alphabet
+tr.table("mymodule.names")                 # dict lookup tables
+tr.language                                # active language code, e.g. "en"
+tr.whisper_language()                      # language code for Whisper
+```
+
+---
+
 ## 🤖 AI Tools
 
 AI Mode's LLM can call out to **AI Tools**, small, drag-and-drop Python files that let the model look up live information or trigger an action instead of only answering from what it already knows. They live in `modules/ai_tools/` and are auto-discovered on startup, the same way regular modules are auto-discovered from `modules/`.
